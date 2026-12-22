@@ -1,0 +1,141 @@
+/* PDF de Relatórios: cada .folha é uma página A4 inteira, nada passa de uma pra outra. */
+#print-root {
+  --p-noite: #10242f;
+  --p-pop: #f2b544;
+  --p-dado: #8fb2c4;
+  --p-forte: #1f5673;
+  --p-trilho: #edf1f3;
+  --p-tinta: #17191c;
+  --p-apoio: #5b646a;
+  display: grid;
+  justify-content: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 32px 0 96px;
+  background: #dfe5e8;
+  color: var(--p-tinta);
+  font-family: var(--font-painel), system-ui, sans-serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#print-root[data-nicho="PETSHOP"] { --p-noite: #12302f; --p-pop: #ff9d4d; --p-dado: #8ccbc9; --p-forte: #1f6f6c; --p-trilho: #ebf3f2; }
+#print-root[data-nicho="ESTETICA"] { --p-noite: #351a2b; --p-pop: #cfe07c; --p-dado: #dc9fb3; --p-forte: #9e3f5c; --p-trilho: #f6eef2; }
+
+#print-root :is(h1, h2, h3, p, ul, ol, table) { margin: 0; padding: 0; }
+#print-root :is(ul, ol) { list-style: none; }
+#print-root :is(h1, h2, h3, strong, b, i, th) { font-weight: 400; font-style: normal; }
+
+#print-root .folha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  padding: 16mm 16mm 20mm;
+  background: #fff;
+}
+#print-root .folha-titulo { margin-bottom: 9mm; text-align: center; font-size: 27pt; line-height: 1.1; letter-spacing: -0.045em; }
+#print-root .folha-corpo { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 8mm; }
+#print-root .folha-rodape { position: absolute; inset: auto 16mm 9mm; display: flex; justify-content: space-between; gap: 8mm; font-size: 8.5pt; color: var(--p-apoio); }
+#print-root h3 { font-size: 14pt; letter-spacing: -0.03em; text-align: center; }
+
+/* Primeira página */
+#print-root .capa { display: flex; flex-direction: column; align-items: center; margin: -6mm -6mm 0; padding: 13mm 12mm 8mm; border-radius: 9mm; background: var(--p-noite); color: #fff; text-align: center; }
+#print-root .capa-logo { width: auto; max-width: 55mm; height: 16mm; margin-bottom: 5mm; object-fit: contain; }
+#print-root .capa h1 { font-size: 19pt; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; }
+#print-root .capa-periodo { margin-top: 1.5mm; opacity: 0.7; }
+#print-root .capa-rotulo { margin-top: 13mm; font-size: 13pt; opacity: 0.7; }
+#print-root .capa-valor { font-size: 66pt; line-height: 1.05; letter-spacing: -0.065em; }
+#print-root .capa-comparacao { margin-top: 2mm; font-size: 12pt; color: var(--p-pop); }
+#print-root .capa-barras { display: flex; width: 100%; height: 66mm; margin-top: 12mm; gap: 1mm; }
+#print-root .capa-barras span { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; }
+#print-root .capa-barras em { display: flex; width: 100%; min-height: 0; flex: 1; align-items: flex-end; justify-content: center; }
+#print-root .capa-barras i { width: 100%; max-width: 5.5mm; border-radius: 3mm; background: var(--p-dado); }
+#print-root .capa-barras i[data-vazio] { height: 1.4mm; background: rgb(255 255 255 / 0.16); }
+#print-root .capa-barras i[data-topo] { background: var(--p-pop); }
+#print-root .capa-barras b { height: 6mm; flex-shrink: 0; padding-top: 1.5mm; font-size: 8.5pt; white-space: nowrap; opacity: 0.65; }
+
+#print-root .numeros { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 3mm; }
+#print-root .numero { padding: 6mm 2mm; border-radius: 6mm; background: var(--p-trilho); text-align: center; }
+#print-root .numero strong { display: block; font-size: 21pt; line-height: 1.1; letter-spacing: -0.045em; }
+#print-root .numero span { display: block; margin-top: 1mm; font-size: 9.5pt; color: var(--p-apoio); }
+#print-root .recados { display: grid; gap: 7mm; margin-top: auto; margin-bottom: auto; text-align: center; }
+#print-root .recados h3 { font-size: 15pt; line-height: 1.15; text-wrap: balance; }
+#print-root .recados h3::first-letter { text-transform: uppercase; }
+#print-root .recados p { margin-top: 2mm; font-size: 10.5pt; color: var(--p-apoio); text-wrap: pretty; }
+
+/* Dinheiro */
+#print-root .faixa { display: flex; height: 15mm; gap: 1mm; }
+#print-root .faixa span { min-width: 3mm; flex-basis: 0; border-radius: 4mm; }
+#print-root .faixa-fina { height: 9mm; margin-top: 5mm; }
+#print-root .faixa-fina span { border-radius: 3mm; }
+#print-root .origens { display: flex; justify-content: center; gap: 14mm; margin-top: -2mm; }
+#print-root .origens li { text-align: center; }
+#print-root .origens i { display: block; width: 3mm; height: 3mm; margin: 0 auto 2mm; border-radius: 50%; }
+#print-root .origens strong { display: block; font-size: 19pt; line-height: 1.1; letter-spacing: -0.045em; }
+#print-root .origens span { font-size: 10pt; color: var(--p-apoio); }
+
+#print-root .lista { width: 100%; border-collapse: collapse; }
+#print-root .lista th { padding-bottom: 2mm; font-size: 9.5pt; color: var(--p-apoio); }
+#print-root .lista :is(th, td) { text-align: right; white-space: nowrap; }
+#print-root .lista :is(th, td):first-child { width: 1%; max-width: 58mm; padding-right: 5mm; overflow: hidden; text-align: left; text-overflow: ellipsis; }
+#print-root .lista :is(th, td):nth-child(n + 3) { width: 24mm; }
+#print-root .lista td { height: 8.6mm; }
+#print-root .lista td:last-child { font-size: 12.5pt; letter-spacing: -0.025em; }
+#print-root .lista-barra span { display: block; height: 3.4mm; border-radius: 2mm; background: var(--p-forte); }
+#print-root .aviso { padding: 4mm 6mm; border-radius: 5mm; background: color-mix(in srgb, var(--p-pop) 26%, #fff); text-align: center; }
+
+#print-root .bloco-fim { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 7mm 8mm 6mm; border-radius: 7mm; background: var(--p-trilho); }
+#print-root .meses { display: flex; min-height: 0; flex: 1; margin-top: 4mm; gap: 4mm; }
+#print-root .meses > div { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; }
+#print-root .meses em { display: flex; width: 100%; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; font-style: normal; }
+#print-root .meses strong { font-size: 10.5pt; letter-spacing: -0.02em; }
+#print-root .meses i { width: 100%; max-width: 18mm; flex-shrink: 0; margin-top: 1.5mm; border-radius: 3mm; background: var(--p-dado); }
+#print-root .meses i[data-atual] { background: var(--p-forte); }
+#print-root .meses span { margin-top: 1.5mm; font-size: 9.5pt; color: var(--p-apoio); }
+
+/* Movimento */
+#print-root .mapa { width: 100%; border-collapse: separate; border-spacing: 1.2mm; table-layout: fixed; }
+#print-root .mapa th { font-size: 9.5pt; color: var(--p-apoio); }
+#print-root .mapa th:first-child { width: 10mm; padding-right: 1mm; text-align: right; }
+#print-root .mapa td { padding: 0; }
+#print-root .mapa td span { display: grid; height: var(--linha, 7.4mm); place-items: center; border-radius: 2.6mm; background: var(--p-trilho); font-size: 9.5pt; }
+#print-root .legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm 8mm; margin-top: 4mm; font-size: 10.5pt; }
+#print-root .legenda i { display: inline-block; width: 2.8mm; height: 2.8mm; margin-right: 1.2mm; border-radius: 50%; }
+#print-root .legenda span { color: var(--p-apoio); }
+#print-root .bloco .lista { margin-top: 2mm; }
+
+/* Clientes */
+#print-root .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; }
+#print-root .nomes { margin-top: 3mm; }
+#print-root .nomes li { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 4mm; padding: 1.7mm 0; }
+#print-root .nomes li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#print-root .nomes strong { flex-shrink: 0; letter-spacing: -0.02em; }
+#print-root .nomes small { display: block; overflow: hidden; font-size: 9pt; opacity: 0.68; text-overflow: ellipsis; }
+#print-root .chamar { margin-top: auto; padding: 8mm 9mm; border-radius: 9mm; background: var(--p-noite); color: #fff; }
+#print-root .nomes-duas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12mm; margin-top: 4mm; }
+#print-root .chamar > p { margin-top: 4mm; font-size: 9.5pt; text-align: center; opacity: 0.7; }
+
+#print-root .salvar { position: fixed; z-index: 10; bottom: 24px; left: 50%; min-height: 48px; padding: 0 28px; transform: translateX(-50%); border: 0; border-radius: 999px; background: #1b1c1e; color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+#print-root .salvar:focus-visible { outline: 3px solid var(--p-pop); outline-offset: 3px; }
+
+@media screen {
+  #print-root .folha { border-radius: 6px; }
+}
+@media screen and (max-width: 840px) {
+  #print-root .folha { zoom: 0.7; }
+}
+@media screen and (max-width: 600px) {
+  #print-root { padding-top: 12px; gap: 12px; }
+  #print-root .folha { zoom: 0.46; }
+}
+@media print {
+  #print-root { display: block !important; min-height: 0; padding: 0; background: #fff; }
+  #print-root .salvar { display: none; }
+  #print-root .folha { break-inside: avoid; }
+  #print-root .folha:not(:last-child) { break-after: page; }
+}

@@ -1,0 +1,177 @@
+/*
+ * Admin de quem compra, no jeito do Pulso: tela fria e clara, menu lateral
+ * branco e flutuante, cartões brancos com borda fina e uma cor de ação só
+ * (a da marca, que entra em --accent). Só vale dentro de .admin-pulso.
+ */
+.admin-pulso[data-theme="claro"] {
+  --background: #f1f2f4;
+  --bloco: #e8eaee;
+  --cartao-escuro: #15181d;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --foreground: #0d1424;
+  --muted: #5a6478;
+  --muted-foreground: #5a6478;
+  --border: #dde2ea;
+  --color-card: #ffffff;
+  --color-card-elevated: #ffffff;
+  --color-border-subtle: rgb(13 20 36 / 0.08);
+  --rebaixo: #f4f6f9;
+}
+.admin-pulso[data-theme="escuro"],
+.admin-pulso[data-theme="executivo"] {
+  --rebaixo: color-mix(in srgb, var(--foreground) 5%, var(--surface));
+  --bloco: color-mix(in srgb, var(--foreground) 4%, var(--background));
+  --cartao-escuro: color-mix(in srgb, var(--accent) 30%, #0b0d10);
+}
+
+/* Botão principal: texto branco na cor da marca, sem brilho dourado. */
+.admin-pulso { --accent-contrast: #ffffff; }
+.admin-pulso .btn-primary,
+.admin-pulso .btn-primary:hover {
+  box-shadow: 0 1px 2px rgb(13 20 36 / 0.12);
+}
+
+/* Casca */
+.admin-pulso { background: var(--background); }
+/* Trilho de ícones e pílulas */
+.admin-trilho-grupo,
+.admin-pilula {
+  background: var(--surface);
+  border: 1px solid var(--color-border-subtle, var(--border));
+  box-shadow: 0 1px 2px rgb(13 20 36 / 0.04);
+}
+.admin-pilula:hover { border-color: color-mix(in srgb, var(--foreground) 18%, transparent); }
+
+/* Topo: transparente, mais alto, busca em pílula */
+.admin-pulso-topo > header {
+  height: 72px;
+  border-bottom: 0;
+  background: transparent;
+  padding-left: 64px;
+}
+@media (min-width: 1024px) { .admin-pulso-topo > header { padding-left: 20px; padding-right: 24px; } }
+.admin-pulso-topo .admin-topo-busca > button,
+.admin-pulso-topo .admin-topo-busca input {
+  height: 40px;
+  border-radius: 999px;
+  background: var(--surface);
+  border-color: var(--color-border-subtle, var(--border));
+  padding-inline: 16px;
+}
+.admin-pulso-topo header > div:last-child > button,
+.admin-pulso-topo header > div:last-child > div > button,
+.admin-pulso-topo header > div:last-child > a {
+  border-radius: 999px;
+}
+@media (max-width: 767px) {
+  .admin-pulso-topo > header { height: auto; flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 6px; }
+  .admin-pulso-topo .admin-topo-abas { order: 3; flex-basis: 100%; margin-left: -48px; }
+  .admin-pulso-topo .admin-topo-busca { margin-right: auto; }
+  .admin-pulso-topo .admin-topo-busca kbd,
+  .admin-pulso-topo .admin-topo-busca > button span { display: none; }
+}
+
+/* Peças do admin novo */
+.admin-bloco { background: var(--bloco); }
+.admin-cartao {
+  background: var(--surface);
+  border: 1px solid var(--color-border-subtle, var(--border));
+  box-shadow: 0 1px 2px rgb(13 20 36 / 0.04);
+  color: var(--foreground);
+}
+.admin-cartao-escuro {
+  background: var(--cartao-escuro);
+  border-color: transparent;
+  color: #fff;
+}
+.admin-cartao-escuro .text-muted { color: rgb(255 255 255 / 0.6); }
+.admin-barra-ativa {
+  background-color: var(--accent);
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 7px);
+}
+.admin-dia { background: var(--rebaixo); }
+.admin-heroi {
+  background:
+    radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--accent) 55%, #fff) 0%, transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--accent) 60%, #000) 0%, transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 70%, #000) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 75%, #fff) 100%);
+}
+.admin-heroi::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+  pointer-events: none;
+}
+
+/* A página começa pelo título, direto na tela: sem moldura em volta. */
+.admin-pulso .admin-page-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+.admin-pulso .admin-page-card > header h1 { font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; }
+
+/* Cartões: brancos, borda fina, sombra quase nenhuma. Sem brilho colorido. */
+.admin-pulso .admin-card {
+  border: 1px solid var(--color-border-subtle, var(--border));
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(13 20 36 / 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-pulso .admin-card:hover {
+  border-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+  box-shadow: 0 6px 20px -12px rgb(13 20 36 / 0.18);
+}
+.admin-pulso .admin-card--static:hover {
+  border-color: var(--color-border-subtle, var(--border));
+  box-shadow: 0 1px 2px rgb(13 20 36 / 0.04);
+}
+
+/* Campos rebaixados, com altura de toque e foco na cor da marca. */
+.admin-pulso main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.admin-pulso main select,
+.admin-pulso main textarea {
+  border-radius: 12px;
+}
+.admin-pulso main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus-visible,
+.admin-pulso main select:focus-visible,
+.admin-pulso main textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+/*
+ * Tema escuro do painel: as classes dark: do Tailwind só valem no site público,
+ * então selos e textos coloridos clareiam aqui para continuar legíveis.
+ */
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) {
+  --accent-legivel: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) :is(.text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d; }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) :is(.text-red-600, .text-red-700) { color: #fca5a5; }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) :is(.text-violet-700) { color: #c4b5fd; }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) :is(.text-emerald-600, .text-emerald-700) { color: #6ee7b7; }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) :is(.text-orange-800) { color: #fdba74; }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) main .text-\[var\(--accent\)\] { color: var(--accent-legivel); }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-pulso .admin-card { transition: none; }
+}
+
+/* Clientes: lista escura e ficha clara */
+.clientes-painel { background: var(--cartao-escuro); }
+.admin-pulso:is([data-theme="escuro"], [data-theme="executivo"]) .clientes-painel { background: color-mix(in srgb, var(--foreground) 6%, #000); }
+
+/* Botões do cabeçalho de cada tela: pílula, como no resto do painel. */
+.admin-pulso .admin-acoes > :is(a, button) { border-radius: 9999px; min-height: 44px; }
+
+/* Tabelas antigas: cabeçalho sem caixa-alta e ações em pílula, como nas telas novas. */
+.admin-pulso main thead th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; }
+.admin-pulso main :is(button, a)[class*="rounded-lg"][class*="border"] { border-radius: 9999px; padding-inline: 14px; }
+.admin-pulso main .admin-card:has(> table), .admin-pulso main .admin-card:has(> div > table) { border-radius: 22px; }

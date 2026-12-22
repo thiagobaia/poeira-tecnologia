@@ -1,0 +1,33 @@
+/* O cabeçalho e o rodapé do site dele, iguais em todas as páginas. */
+.tp {
+  position: absolute; z-index: 30; inset: 0 0 auto; height: 96px; display: flex; align-items: center; gap: 28px;
+  padding: 0 max(20px, calc((100% - 1240px) / 2)); color: #fff; font-family: var(--font-source-sans), sans-serif;
+}
+.tp-logo { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; }
+.tp-logo img { height: 30px; width: auto; max-width: 200px; object-fit: contain; object-position: left; }
+.tp nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+.tp nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: rgb(255 255 255 / 0.78); font-size: 16px; }
+.tp nav a:hover { color: #fff; }
+.tp .tp-botao, .tp .tp-entrar { padding: 0 22px; border-radius: 999px; color: #fff; font-weight: 700; }
+.tp .tp-botao { margin-left: 12px; background: var(--marca); }
+.tp .tp-botao:hover { filter: brightness(1.1); }
+.tp .tp-entrar { background: rgb(255 255 255 / 0.14); backdrop-filter: blur(8px); }
+.tp-vao { height: 96px; background: #161311; }
+.tp-cta { background: #fff; }
+.tm-rodape {
+  display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; margin: 96px max(20px, calc((100% - 1240px) / 2)) 0; padding: 48px 0 32px;
+  border-top: 1px solid #e6e6e8; color: #55585e; font: 17px var(--font-source-sans), sans-serif;
+}
+.tm-rodape h4 { margin: 0 0 10px; color: #111214; font: 700 17px var(--font-bricolage), sans-serif; }
+.tm-rodape > div { display: flex; flex-direction: column; min-width: 0; }
+.tm-rodape a { display: inline-flex; align-items: center; min-height: 36px; overflow-wrap: anywhere; }
+.tm-rodape a:hover { color: #111214; }
+.tm-marca img { height: 28px; width: auto; max-width: 180px; object-fit: contain; object-position: left; filter: invert(1); }
+.tm-rodape small { grid-column: 1 / -1; font-size: 15px; }
+@media (max-width: 900px) {
+  .tp { height: auto; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  .tp nav a:not(.tp-entrar) { display: none; }
+  .tp-vao { height: 72px; }
+  .tm-rodape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-marca { grid-column: 1 / -1; }
+}

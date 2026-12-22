@@ -1,0 +1,45 @@
+/* Lavanda: flor gigante na cor, letra gorda e cantos bem redondos. Serviços deslizam para o lado. */
+.root { --papel: #fff; --tinta: color-mix(in oklab, var(--cor) 24%, #14111c); --cartao: color-mix(in oklab, var(--cor) 16%, #fff); --raio: 36px; --raio-p: 999px; --peso: 600; --aperto: -0.055em; --sombra: none; }
+.root .botao { background: var(--tinta); color: #fff; }
+.root .naCor .botao { background: var(--tinta); color: #fff; }
+.servicos { flex-wrap: nowrap; gap: 16px; margin-inline: calc(var(--lado-real) * -1); padding: 0 var(--lado-real) 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--lado-real); scrollbar-color: var(--cor) transparent; }
+.root { --lado-real: max(20px, calc((100vw - 1280px) / 2)); }
+.servicos li { flex: 0 0 min(340px, 74vw); min-width: 0; scroll-snap-align: start; }
+.servicos button, .servicos button:not([data-foto]) { padding: 12px 12px 28px; background: var(--cartao); color: var(--tinta); }
+.servicos button:hover { transform: none; }
+.janela { height: 380px; border-radius: 26px; }
+.servicos b { font-size: clamp(25px, 2.2vw, 32px); }
+.escura { background: var(--cartao); color: var(--tinta); }
+.mural li > button:first-child, .mural figure { border-radius: 24px; }
+.placa { width: 100%; margin: 0; padding: 18px 0 0; background: none; }
+@media (max-width: 700px) {
+  .janela { height: 320px; }
+}
+.root .rodape .botao { background: var(--papel); color: var(--tinta); }
+/* ---- topo e figuras ---- */
+.root { --lado-real: max(20px, calc((100vw - 1280px) / 2)); --claro: color-mix(in oklab, var(--cor) 30%, #fff); }
+.cabeca, .topo { background: var(--claro); }
+.abre { --col: 48vw; --area: 36vw; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: 1fr auto auto 1fr; padding: 0 var(--borda); }
+.flor { position: absolute; right: -3vw; top: 50%; width: 60vw; max-width: 980px; translate: 0 -46%; fill: var(--cor); }
+.topo h1 { grid-column: 1; grid-row: 2; }
+.chamada { grid-column: 1; grid-row: 3; margin-top: 32px; }
+.figuras { grid-column: 2; grid-row: 1 / -1; width: min(100%, 640px); margin: 0 auto; }
+.figuras .figura::before { display: none; }
+.figuras .figura[data-tipo="foto"] { margin: 40px 0; border-radius: 50%; aspect-ratio: 1; height: auto; align-self: center; }
+.topo .abre .fichas { grid-column: 1; grid-row: 4; align-self: end; justify-content: center; flex-wrap: wrap; gap: 8px; padding-bottom: 32px; }
+.topo .abre .fichas li { flex: 0 1 auto; padding: 12px 24px; border-radius: 28px; background: #fff; rotate: -2deg; }
+.topo .abre .fichas li:nth-child(2) { rotate: 2deg; background: var(--tinta); color: #fff; }
+.topo .abre .fichas strong { font-size: 24px; }
+.sobre .figura { --forma: 61% 39% 48% 52% / 46% 57% 43% 54%; }
+.sobre .figura::before { inset: auto 6% 28px; aspect-ratio: 1.05; }
+.naCor .figura { --forma: 50%; --forma-cor: color-mix(in oklab, var(--cor) 55%, #fff); }
+.naCor .figura::before { inset: auto 8% 36px; aspect-ratio: 1; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 16px 0 0; }
+  .flor { width: 128vw; right: -14vw; top: auto; bottom: 6vw; translate: none; }
+  .chamada { margin-top: 20px; }
+  .topo .abre .fichas { width: 100%; flex-wrap: nowrap; gap: 6px; padding: 14px 12px 20px; margin-top: -32px; }
+  .topo .abre .fichas li { flex: 1; padding: 12px 6px; border-radius: 20px; }
+  .topo .abre .fichas strong { font-size: 17px; }
+  .figuras .figura[data-tipo="foto"] { width: 84vw; margin: 0 auto 24px; }
+}

@@ -1,0 +1,101 @@
+.root {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  /* "safe" centraliza quando sobra espaço (1-2 fotos) e volta a alinhar à
+     esquerda quando o trilho estoura, sem cortar a primeira foto. */
+  justify-content: safe center;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  scroll-snap-align: start;
+  background: var(--store-bg-alt, var(--surface, #111));
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .slide {
+    flex: 0 0 calc((100% - 0.75rem) / 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .slide {
+    flex: 0 0 calc((100% - 1.5rem) / 3);
+  }
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.slide:hover .image {
+  transform: scale(1.04);
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  transform: translateY(-70%);
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+
+.navPrev {
+  left: 0.5rem;
+}
+
+.navNext {
+  right: 0.5rem;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.dot,
+.dotActive {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  cursor: pointer;
+}
+
+.dotActive {
+  background: currentColor;
+  transform: scale(1.15);
+}

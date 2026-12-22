@@ -1,0 +1,58 @@
+/* Portrait: capa de revista no topo e serviços em página dupla, alternando o lado. */
+.root { --papel: color-mix(in oklab, var(--cor) 5%, #faf7f2); --tinta: color-mix(in oklab, var(--cor) 22%, #14110f); --cartao: #fff; --raio: 0px; --raio-p: 0px; --peso: 400; --aperto: -0.035em; --sombra: none; --vao: clamp(96px, 11vw, 176px); font-size: 18px; }
+.root .botao { background: var(--tinta); color: var(--papel); }
+.servicos { display: grid; gap: clamp(56px, 7vw, 112px); }
+.servicos button { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; gap: 0 clamp(32px, 6vw, 96px); padding: 0; background: none; color: inherit; justify-items: center; }
+.servicos button:hover { transform: none; }
+.servicos button:not([data-foto]) { display: flex; min-height: 0; padding: 40px 0; background: none; color: inherit; border-block: 1px solid color-mix(in srgb, var(--tinta) 28%, transparent); }
+.janela { grid-row: 1 / -1; grid-column: 1; height: clamp(380px, 42vw, 620px); margin: 0; }
+.servicos button[data-foto] > b { grid-column: 2; grid-row: 2; align-self: end; }
+.servicos button[data-foto] > .descricao { grid-column: 2; grid-row: 3; }
+.servicos button[data-foto] > .preco { grid-column: 2; grid-row: 4; }
+.servicos li:nth-child(even) button[data-foto] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.servicos li:nth-child(even) .janela { grid-column: 2; }
+.servicos li:nth-child(even) button[data-foto] > :not(.janela) { grid-column: 1; }
+.servicos b { font-size: clamp(42px, 5.4vw, 84px); line-height: 1; }
+.escura { background: var(--tinta); color: var(--papel); }
+.retrato { aspect-ratio: 0.72; }
+.placa { width: 100%; margin: 0; padding: 20px 0 0; background: none; }
+.placa b { font-size: 34px; }
+.falas figure { background: none; padding: 0 20px; }
+.falas blockquote { font: 400 clamp(25px, 2.3vw, 34px) / 1.25 var(--letreiro); }
+@media (max-width: 700px) {
+  .servicos button[data-foto], .servicos li:nth-child(even) button[data-foto] { display: flex; }
+  .janela { height: 92vw; margin-bottom: 20px; }
+  .servicos b { font-size: 42px; }
+}
+.root .rodape .botao { background: var(--papel); color: var(--tinta); }
+@media (max-width: 700px) {
+  .servicos button[data-foto] > b { align-self: center; }
+}
+/* ---- topo e figuras ---- */
+.cabeca, .topo { background: var(--cor); color: var(--sobre-cor); }
+.root .topo .botao { background: var(--tinta); color: var(--papel); }
+.abre { --col: 96vw; --area: 32vw; grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 0 var(--borda); height: clamp(680px, calc(100svh - 84px), 940px); }
+.topo h1 { grid-column: 1 / -1; line-height: 0.88; border-bottom: 2px solid currentColor; padding-bottom: 20px; }
+.figuras { grid-column: 2; grid-row: 2 / 4; margin-top: 16px; }
+.figuras .figura { --forma: 50%; --forma-cor: color-mix(in oklab, var(--cor) 60%, #fff); }
+.figuras .figura::before { inset: auto 0 -80px; aspect-ratio: 1; }
+.figuras .figura[data-tipo="foto"] { --forma: 0; }
+.chamadas { position: relative; z-index: 2; grid-row: 2; align-self: center; display: grid; gap: 20px; }
+.chamadas[data-lado="direita"] { grid-column: 3; }
+.chamadas button { display: grid; width: 100%; min-height: 44px; padding: 0; text-align: center; }
+.chamadas b { font: 400 clamp(26px, 2.5vw, 40px) / 1.02 var(--letreiro); }
+.chamadas button:hover b { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.chamada { grid-column: 1; grid-row: 3; padding-bottom: 36px; }
+.chamada .botoes { margin-top: 16px; }
+.topo .abre .fichas { grid-column: 3; grid-row: 3; align-self: end; padding: 0 56px 36px 0; }
+.topo .abre .fichas li:nth-child(3) { display: none; }
+.sobre .figura { --forma: 0; }
+.sobre .figura::before { inset: 14% 8% 0; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 8px 0 0; }
+  .topo h1 { width: calc(100% - 40px); margin: 0 20px; padding: 0 0 14px; }
+  .chamadas { display: none; }
+  .chamada { padding-bottom: 0; }
+  .topo .abre .fichas { width: 100%; padding: 20px 8px; background: var(--tinta); color: var(--papel); }
+  .topo .abre .fichas li:nth-child(3) { display: grid; }
+}

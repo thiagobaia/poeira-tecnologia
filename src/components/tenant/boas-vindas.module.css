@@ -1,0 +1,544 @@
+/* Primeira entrada (serviços, horário, site no ar), igual nos 3 nichos:
+   fundo claro do site institucional, dourado só nos botões de ação, e a
+   prévia do site do cliente ao lado (computador) ou em cima (celular). */
+
+.tela {
+  --bg: #f4f1ea;
+  --bg-2: #e9e4d9;
+  --cartao: #ffffff;
+  --fg: #14120f;
+  --fg-2: #4f483f; /* 8.4:1 sobre --bg */
+  --linha: rgba(20, 18, 15, 0.16);
+  --ouro: #d9a94e;
+  --ouro-hover: #e4bb6c;
+  --ouro-fg: #1a1206; /* 9.6:1 sobre --ouro */
+  --foco: #8a5d12;
+  --erro: #b42318;
+  --f-display: var(--font-bricolage), system-ui, sans-serif;
+  --f-body: var(--font-source-sans), system-ui, sans-serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  color-scheme: light;
+}
+
+.formulario {
+  min-width: 0;
+}
+
+.conteudo {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  text-align: center;
+}
+
+.topo {
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.progresso {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--linha);
+}
+
+.progresso span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fg);
+  transition: width 0.3s ease;
+}
+
+.contador {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Celular: só o celular da prévia, pequeno, cortado embaixo. */
+.previaCelular {
+  position: relative;
+  max-height: min(35svh, 15.5rem);
+  margin-bottom: 1rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.previaCelular::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3rem;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+
+.previa {
+  display: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.passo {
+  animation: entrar 220ms ease-out both;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passo {
+    animation: none;
+  }
+
+  .progresso span {
+    transition: none;
+  }
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.625rem, 6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.texto {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--fg-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* ─── Serviços ─── */
+
+.precos {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.precos li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.875rem;
+  background: var(--cartao);
+}
+
+.nomeServico {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.campoNome {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  margin-left: -0.5rem;
+  border: 1px dashed var(--linha);
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.campoPreco {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+.campoPreco input,
+.horas input,
+.vagas input,
+.campo {
+  border: 1.5px solid var(--linha);
+  border-radius: 0.625rem;
+  background: var(--cartao);
+  color: var(--fg);
+  font: inherit;
+}
+
+.campoPreco input {
+  width: 5.75rem;
+  height: 2.75rem;
+  padding: 0 0.625rem;
+  font-size: 1.0625rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.campoPreco input:focus,
+.campoNome:focus,
+.horas input:focus,
+.vagas input:focus,
+.campo:focus {
+  border-color: var(--fg);
+  outline: 3px solid rgba(217, 169, 78, 0.45);
+  outline-offset: 1px;
+}
+
+.adicionar {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dica {
+  margin: 0.25rem 0 0;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+}
+
+/* ─── Horário ─── */
+
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rotulo {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.dias button {
+  min-height: 3rem;
+  border: 1.5px solid var(--linha);
+  border-radius: 0.625rem;
+  background: var(--cartao);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dias button[aria-pressed="true"] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.horas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.horas label,
+.vagas {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.vagas {
+  margin-top: 1rem;
+}
+
+.horas input,
+.vagas input {
+  height: 3rem;
+  padding: 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
+/* ─── Site no ar ─── */
+
+.caixaLink {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+  background: var(--cartao);
+}
+
+.caixaLink form {
+  width: 100%;
+  text-align: left;
+}
+
+.linkUrl {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.linkTexto {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.texto .linkTexto {
+  font-size: inherit;
+}
+
+.trocarAcoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.trocarAcoes .secundario {
+  margin: 0;
+}
+
+.acoes {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.acoes .principal {
+  margin-top: 0.5rem;
+}
+
+.nota {
+  margin: 1rem 0 0;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+}
+
+/* ─── Botões ─── */
+
+.principal {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--ouro);
+  color: var(--ouro-fg);
+  font-family: var(--f-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.principal:hover {
+  background: var(--ouro-hover);
+}
+
+.principal:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.secundario {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--fg);
+  border-radius: 0.875rem;
+  background: var(--cartao);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secundario:hover {
+  background: var(--bg-2);
+}
+
+.secundario:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.textoPequeno {
+  display: inline-block;
+  margin: 0.75rem auto 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.textoPequeno:hover {
+  color: var(--fg);
+}
+
+.rodape {
+  display: flex;
+  justify-content: space-between;
+}
+
+.principal:focus-visible,
+.secundario:focus-visible,
+.textoPequeno:focus-visible,
+.linkTexto:focus-visible,
+.adicionar:focus-visible,
+.dias button:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+
+/* Campo único (nome, na conta do quiz) */
+.campo {
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 1rem;
+  font-size: 1.125rem;
+}
+
+.campo::placeholder {
+  color: #6b645a;
+}
+
+.erro {
+  min-height: 1.25rem;
+  margin: 0.5rem 0 0;
+  color: var(--erro);
+  font-size: 0.9375rem;
+}
+
+/* ─── Computador: formulário à esquerda, prévia à direita ─── */
+
+@media (min-width: 64rem) {
+  .tela[data-com-previa] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .formulario {
+    display: grid;
+    align-items: center;
+  }
+
+  .conteudo {
+    padding: 3rem 2rem;
+  }
+
+  .previaCelular {
+    display: none;
+  }
+
+  .previa {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    height: 100dvh;
+    padding: 3rem;
+    background: var(--bg-2);
+  }
+
+  .previaMiolo {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+}
+
+/* Cartões de "tipo de negócio" (contas antigas sem subsegmento). */
+.tela [role="radio"][aria-checked="true"],
+.tela [role="radio"]:hover {
+  border-color: var(--fg) !important;
+}
+
+.selo {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

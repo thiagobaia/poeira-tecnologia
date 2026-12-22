@@ -1,0 +1,63 @@
+/* Vintage: cartaz de raios em duas tintas. Nada tem canto redondo, sombra nem foto colorida nos trabalhos. */
+.root { --tinta: color-mix(in oklab, var(--cor) 48%, #0b0714); --papel: color-mix(in oklab, var(--cor) 7%, #f8f0da); --cartao: transparent; --raio: 0px; --raio-p: 0px; --peso: 400; --aperto: -0.02em; --sombra: none; font-size: 18px; }
+.root .botao { background: var(--papel); color: var(--tinta); }
+.root main .botao, .planos .botao { background: var(--tinta); color: var(--papel); }
+.mural img, .retrato img { filter: grayscale(1) contrast(1.25); mix-blend-mode: multiply; }
+.servicos { gap: 0 64px; }
+.servicos li { flex: 1 1 calc((100% - 64px) / 2); min-width: 320px; }
+.servicos button, .servicos button:not([data-foto]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 20px; min-height: 0; padding: 18px 0; border-bottom: 2px dashed var(--tinta); border-radius: 0; background: none; color: var(--tinta); text-align: left; }
+.servicos button:hover { transform: none; }
+.janela { grid-row: 1 / 3; width: 88px; height: 88px; margin: 0; }
+.servicos b { grid-column: 2; font-size: clamp(25px, 2.2vw, 32px); }
+.servicos button > b:only-of-type:last-child { grid-row: span 2; }
+.descricao { grid-column: 2; margin: 0; max-width: none; -webkit-line-clamp: 1; }
+.preco { grid-column: 3; grid-row: 1 / 3; flex-direction: column; align-items: flex-end; gap: 0; margin: 0; }
+.preco strong { font: 400 32px / 1.1 var(--letreiro); }
+.escura { background: var(--tinta); color: var(--papel); }
+.mural li > button:first-child, .mural figure, .retrato { background: color-mix(in oklab, var(--cor) 26%, #f8f0da); }
+.retrato { border: 2px solid var(--tinta); }
+.placa { width: 100%; margin-top: 0; padding-top: 18px; background: none; }
+.naCor { background: var(--tinta); color: var(--papel); }
+.planos li { background: var(--papel); }
+.falas figure { background: none; border-top: 2px dashed currentColor; border-bottom: 2px dashed currentColor; }
+.quadro, .faq details { border: 2px solid var(--tinta); }
+.quadro { background: var(--papel); }
+@media (max-width: 700px) {
+  .servicos li { flex-basis: 100%; min-width: 0; }
+  .janela { width: 68px; height: 68px; }
+  .preco strong { font-size: 26px; }
+  .servicos button, .servicos button:not([data-foto]) { gap: 2px 14px; }
+}
+.servicos button:not(:has(.descricao)) b { grid-row: 1 / 3; }
+.retrato { color: var(--tinta); }
+/* ---- topo e figuras ---- */
+.cabeca { background: var(--tinta); color: var(--papel); }
+.topo { background: color-mix(in oklab, var(--cor) 48%, #f8f0da); }
+.abre { --col: 92vw; --area: 30vw; grid-template-rows: auto minmax(0, 1fr) auto; height: clamp(660px, calc(100svh - 84px), 900px); padding-top: 32px; }
+.raios { position: absolute; left: 0; top: 0; width: 100%; height: 118%; fill: var(--papel); }
+.topo h1 { grid-row: 1; padding: 0 var(--borda); color: var(--tinta); }
+.figuras { grid-row: 2; width: min(46vw, 640px); margin: 16px auto 0; }
+.figuras .figura { --forma: 50%; --forma-cor: var(--tinta); }
+.figuras .figura::before { inset: auto; left: 50%; bottom: -70px; height: 100%; aspect-ratio: 1; translate: -50% 0; }
+.figuras .figura[data-tipo="foto"] { border: 10px solid var(--tinta); --forma: 0; margin-bottom: 40px; }
+.chamada { position: absolute; z-index: 3; left: 0; right: 0; bottom: 132px; display: grid; grid-template-columns: 1fr min(46vw, 660px) 1fr; align-items: center; }
+.chamada .frase { font: 400 clamp(22px, 1.9vw, 32px) / 1.15 var(--letreiro); padding: 0 24px; color: var(--tinta); }
+.chamada .botoes { grid-column: 3; margin: 0; padding: 0 16px; }
+.root .topo .botao { background: var(--tinta); color: var(--papel); }
+.root .topo .botaoVazado { background: var(--papel); color: var(--tinta); }
+.topo .abre .fichas { grid-row: 3; justify-content: center; padding: 22px 16px; background: var(--tinta); color: var(--papel); }
+.topo .abre .fichas li { flex: 0 1 380px; padding: 4px 24px; }
+.topo .abre .fichas li + li { border-left: 2px dashed currentColor; }
+.sobre { background: color-mix(in oklab, var(--cor) 26%, #f8f0da); }
+.sobre .figura { --forma: 50%; --forma-cor: var(--tinta); }
+.sobre .figura::before { inset: auto 5% 24px; aspect-ratio: 1; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding-top: 20px; }
+  .chamada { position: relative; bottom: auto; display: block; }
+  .chamada .botoes { margin-top: 16px; padding: 0; }
+  .chamada .frase { padding: 0; }
+  .figuras { width: 100%; height: 100vw; }
+  .figuras .figura::before { bottom: -10vw; height: 92vw; }
+  .topo .abre .fichas { width: 100%; padding: 16px 4px; }
+  .topo .abre .fichas li { padding: 4px 8px; }
+}

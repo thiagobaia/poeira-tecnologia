@@ -1,0 +1,73 @@
+.k-whats {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: #128c7e;
+  color: #ffffff;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.k-whats:hover {
+  background: #0f7a6e;
+  transform: translateY(-2px);
+}
+
+.k-whats:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.k-whats__icone {
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 719px) {
+  .k-whats {
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .k-whats__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+/* Páginas com a barra fixa de compra/orçamento no celular: o balão sobe. */
+@media (max-width: 1039px) {
+  body:has(.pp-barra) .k-whats {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-whats {
+    transition: none;
+  }
+}
+
+/* Home no celular: barra de cadastro fixa embaixo quando visível. */
+@media (max-width: 899px) {
+  body:has(.nh-barra[data-visivel]) .k-whats {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,20 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 28px;
+  color: var(--ink);
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  opacity: 0.5;
+}

@@ -1,0 +1,550 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.photos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.layerFront {
+  z-index: 2;
+}
+
+.layerBack {
+  z-index: 1;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform-origin: center center;
+  will-change: transform, opacity, filter, clip-path;
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.content > * {
+  pointer-events: auto;
+}
+
+.noPhoto {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-light, rgba(0, 0, 0, 0.08));
+}
+
+.mosaicGrid {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  pointer-events: none;
+}
+
+.mosaicCell {
+  background-size: 400% 400%;
+  opacity: 1;
+  animation: mosaicCellOut 200ms ease-in forwards;
+}
+
+@keyframes mosaicCellOut {
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* Foto viva */
+.fotoVivaKenburnsClassico {
+  animation: kenburnsClassico 8s ease-in-out infinite alternate;
+}
+
+.fotoVivaKenburnsReverso {
+  animation: kenburnsReverso 8s ease-in-out infinite alternate;
+}
+
+.fotoVivaRespiracao {
+  animation: respiracao 4s ease-in-out infinite;
+}
+
+.fotoVivaDriftLeft {
+  animation: driftLeft 12s linear infinite alternate;
+}
+
+.fotoVivaDriftUp {
+  animation: driftUp 12s linear infinite alternate;
+}
+
+.fotoVivaParallax {
+  animation: parallax 10s ease-in-out infinite;
+}
+
+.fotoVivaPulso {
+  animation: pulso 3s ease-in-out infinite;
+}
+
+.fotoVivaOscilacao {
+  animation: oscilacao 8s ease-in-out infinite;
+}
+
+.fotoVivaZoomDramatico {
+  animation: zoomDramatico 10s ease-out forwards;
+}
+
+.fotoVivaFlicker {
+  animation: flicker 5s ease-in-out infinite;
+}
+
+@keyframes kenburnsClassico {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate(-1.5%, -1%);
+  }
+}
+
+@keyframes kenburnsReverso {
+  0% {
+    transform: scale(1.08) translate(1%, 0.5%);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+@keyframes respiracao {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes driftLeft {
+  0% {
+    transform: translateX(2%) scale(1.04);
+  }
+  100% {
+    transform: translateX(-2%) scale(1.04);
+  }
+}
+
+@keyframes driftUp {
+  0% {
+    transform: translateY(2%) scale(1.04);
+  }
+  100% {
+    transform: translateY(-2%) scale(1.04);
+  }
+}
+
+@keyframes parallax {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.02);
+  }
+  60% {
+    transform: scale(1.005);
+  }
+}
+
+@keyframes oscilacao {
+  0% {
+    transform: scale(1.04) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.04) rotate(0.3deg);
+  }
+  75% {
+    transform: scale(1.04) rotate(-0.3deg);
+  }
+  100% {
+    transform: scale(1.04) rotate(0deg);
+  }
+}
+
+@keyframes zoomDramatico {
+  0% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  20% {
+    transform: scale(1.01);
+    filter: brightness(1.02);
+  }
+  40% {
+    transform: scale(1.005);
+    filter: brightness(0.99);
+  }
+  70% {
+    transform: scale(1.015);
+    filter: brightness(1.01);
+  }
+}
+
+/* Transitions — enter */
+.fadeEnter {
+  animation: fadeEnter 1200ms ease forwards;
+}
+
+.slideLeftEnter {
+  animation: slideLeftEnter 800ms ease-out forwards;
+}
+
+.slideUpEnter {
+  animation: slideUpEnter 800ms ease-out forwards;
+}
+
+.zoomCrossEnter {
+  animation: zoomCrossEnter 900ms ease forwards;
+}
+
+.blurDissolveEnter {
+  animation: blurDissolveEnter 1000ms ease forwards;
+}
+
+.flashEnter {
+  animation: flashEnter 600ms ease forwards;
+}
+
+.diagonalWipeEnter {
+  animation: diagonalWipeEnter 900ms ease-in-out forwards;
+}
+
+.curtainEnter {
+  animation: curtainEnter 800ms ease-in-out forwards;
+}
+
+.mosaicEnter {
+  opacity: 1;
+}
+
+.glitchEnter {
+  animation: glitchEnter 600ms ease forwards;
+}
+
+/* Transitions — exit */
+.fadeExit {
+  animation: fadeExit 1200ms ease forwards;
+}
+
+.slideLeftExit {
+  animation: slideLeftExit 800ms ease-in forwards;
+}
+
+.slideUpExit {
+  animation: slideUpExit 800ms ease forwards;
+}
+
+.zoomCrossExit {
+  animation: zoomCrossExit 900ms ease forwards;
+}
+
+.blurDissolveExit {
+  animation: blurDissolveExit 1000ms ease forwards;
+}
+
+.flashExit {
+  animation: flashExit 400ms ease forwards;
+}
+
+.diagonalWipeExit {
+  animation: diagonalWipeExit 900ms ease-in-out forwards;
+}
+
+.curtainExit {
+  animation: curtainExit 800ms ease-in-out forwards;
+}
+
+.glitchExit {
+  animation: glitchExit 600ms ease forwards;
+}
+
+.flashEnter::after,
+.flashExit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flashEnter::after {
+  animation: flashOverlay 600ms ease forwards;
+}
+
+@keyframes fadeEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeExit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideLeftEnter {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideLeftExit {
+  to {
+    opacity: 0;
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes slideUpEnter {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUpExit {
+  to {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+}
+
+@keyframes zoomCrossEnter {
+  from {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zoomCrossExit {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes blurDissolveEnter {
+  from {
+    opacity: 0;
+    filter: blur(20px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes blurDissolveExit {
+  to {
+    opacity: 0;
+    filter: blur(20px);
+  }
+}
+
+@keyframes flashOverlay {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes flashEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flashExit {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes diagonalWipeEnter {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 0);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes diagonalWipeExit {
+  0%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes curtainEnter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+@keyframes curtainExit {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes glitchEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  8% {
+    transform: translateX(-4px) skewX(1deg);
+  }
+  17% {
+    transform: translateX(4px) skewX(-1deg);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  33% {
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes glitchExit {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  8% {
+    transform: translateX(-4px) skewX(1deg);
+  }
+  17% {
+    transform: translateX(4px) skewX(-1deg);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  33% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .fadeEnter,
+  .slideLeftEnter,
+  .slideUpEnter,
+  .zoomCrossEnter,
+  .blurDissolveEnter,
+  .flashEnter,
+  .diagonalWipeEnter,
+  .curtainEnter,
+  .glitchEnter,
+  .fadeExit,
+  .slideLeftExit,
+  .slideUpExit,
+  .zoomCrossExit,
+  .blurDissolveExit,
+  .flashExit,
+  .diagonalWipeExit,
+  .curtainExit,
+  .glitchExit {
+    animation: none !important;
+  }
+}

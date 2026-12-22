@@ -1,0 +1,294 @@
+/* Login do Clássico: base escura, condensada pesada, canto reto, botão no destaque. */
+
+.pagina {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--base);
+  color: var(--base-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.nome,
+.title,
+.label,
+.button,
+.voltar {
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+/* ---------- Lado da foto ---------- */
+
+.lado {
+  position: relative;
+  display: flex;
+  min-height: 15rem;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--superficie);
+}
+
+.lado[data-foto="nao"] {
+  min-height: 0;
+  background: var(--base);
+  border-bottom: 1px solid var(--linha);
+}
+
+.foto {
+  object-fit: cover;
+}
+
+.gradiente {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--base) 35%, transparent) 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--base) 72%, transparent) 70%,
+    var(--base) 100%
+  );
+}
+
+.voltar {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--base-ink) 30%, transparent);
+  background: color-mix(in srgb, var(--base) 60%, transparent);
+  color: var(--base-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.nome {
+  position: relative;
+  margin: 2.5rem 0 0;
+  font-weight: 900;
+  line-height: 0.84;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.nomeG {
+  font-size: clamp(3.5rem, 16vw, 5.75rem);
+}
+
+.nomeM {
+  font-size: clamp(3rem, 12vw, 4.75rem);
+}
+
+.nomeP {
+  font-size: clamp(2.5rem, 9vw, 3.75rem);
+}
+
+/* ---------- Formulário ---------- */
+
+.formLado {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 1rem 1.5rem;
+}
+
+.formInner {
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 3.75rem;
+  font-weight: 900;
+  line-height: 0.84;
+}
+
+.subtitle {
+  margin: 0.75rem 0 2rem;
+  color: var(--base-ink-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--base-ink-2);
+}
+
+.input {
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--base-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--base-ink-2) 70%, transparent);
+}
+
+.input:focus {
+  border-color: var(--destaque);
+  outline: none;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--destaque);
+}
+
+/* Olho da senha na cor do tema. */
+.senha :global([data-password-input]) button {
+  color: var(--base-ink-2);
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--destaque);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.codigoInput {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  height: 4rem;
+  margin-top: 0.5rem;
+  border: 0;
+  background: var(--destaque);
+  color: var(--destaque-ink);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--accent-hover, var(--destaque));
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.link {
+  align-self: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--base-ink-2);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--base-ink);
+}
+
+.successIcon {
+  background: var(--destaque) !important;
+  color: var(--destaque-ink) !important;
+}
+
+.plataforma {
+  align-self: center;
+  color: var(--base-ink-2);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+/* ---------- Computador: foto de um lado, formulário do outro ---------- */
+
+@media (min-width: 64rem) {
+  .pagina {
+    flex-direction: row;
+  }
+
+  .lado {
+    width: 55%;
+    min-height: 100dvh;
+    padding: 2rem;
+  }
+
+  .lado[data-foto="nao"] {
+    border-right: 1px solid var(--linha);
+    border-bottom: 0;
+  }
+
+  .gradiente {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--base) 35%, transparent) 0%,
+      transparent 30%,
+      color-mix(in srgb, var(--base) 72%, transparent) 72%,
+      var(--base) 100%
+    );
+  }
+
+  .nomeG {
+    font-size: 9rem;
+  }
+
+  .nomeM {
+    font-size: 7rem;
+  }
+
+  .nomeP {
+    font-size: 5.5rem;
+  }
+
+  .formLado {
+    width: 45%;
+    justify-content: center;
+    padding: 3rem;
+  }
+
+  .formInner {
+    margin-top: auto;
+  }
+
+  .plataforma {
+    margin-top: auto;
+  }
+
+  .title {
+    font-size: 5rem;
+  }
+}

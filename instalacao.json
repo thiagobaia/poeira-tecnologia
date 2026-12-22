@@ -1,0 +1,19 @@
+{
+  "dominio": "poeira.tech",
+  "vps": "179.236.84.165",
+  "diasTrial": 7,
+  "planos": [
+    {
+      "nome": "Básico",
+      "preco": 49.9
+    },
+    {
+      "nome": "Profissional",
+      "preco": 89.9
+    },
+    {
+      "nome": "Elite",
+      "preco": 149.9
+    }
+  ]
+}

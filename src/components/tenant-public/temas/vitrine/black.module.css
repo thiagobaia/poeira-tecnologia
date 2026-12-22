@@ -1,0 +1,51 @@
+/* Black: preto do começo ao fim, um painel liso na cor e letra fina e grande. */
+.root { --papel: #0b0a0a; --tinta: #f4efe8; --cartao: #1a1817; --raio: 2px; --raio-p: 999px; --peso: 300; --aperto: -0.055em; --sombra: none; --vao: clamp(96px, 11vw, 176px); }
+.servicos { gap: 12px; }
+.servicos button, .servicos button:not([data-foto]) { padding: 0 0 28px; overflow: hidden; background: var(--cartao); color: inherit; }
+.servicos button:not([data-foto]) { min-height: 0; padding: 40px 20px; }
+.servicos button:hover { transform: none; }
+.janela { height: 380px; margin-bottom: 24px; border-radius: 0; }
+.escura { margin-top: 0; background: none; color: inherit; padding-bottom: 0; }
+.placa { width: 100%; margin: 0; padding: 20px 0 0; background: none; color: inherit; }
+.root .naCor { background: var(--cartao); color: inherit; }
+.planos li { background: var(--papel); color: inherit; }
+.root .planos .botao { background: var(--cor); color: var(--sobre-cor); }
+.falas figure { background: none; }
+.falas blockquote { font: 300 clamp(23px, 2.1vw, 31px) / 1.28 var(--letreiro); }
+.estrelas { color: var(--cor); }
+.rodape { background: var(--cartao); color: inherit; margin-top: var(--vao); }
+@media (max-width: 700px) {
+  .janela { height: 270px; }
+}
+.mural li > button:first-child, .mural figure { border-radius: 2px; }
+.rodape { margin-top: 0; }
+@supports (color: oklch(from red l c h)) {
+  .root { --luz: oklch(from var(--cor) max(l, 0.72) c h); }
+  .root .botao, .root .naCor .botao, .root .planos .botao { background: var(--luz); color: oklch(from var(--luz) 0.16 0.02 h); }
+  .estrelas, .servicos button:hover b { color: var(--luz); }
+}
+/* ---- topo e figuras ---- */
+.cabeca { position: absolute; z-index: 3; left: 0; right: 0; }
+@media (min-width: 1001px) { .cabeca { grid-template-columns: auto auto 1fr; gap: 48px; } }
+@media (min-width: 901px) { .cabeca .entrar { color: var(--sobre-cor); } }
+.abre { --col: 54vw; --area: 40vw; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; height: clamp(660px, 100svh, 980px); }
+.abre::before { content: ""; grid-column: 2; grid-row: 1 / -1; background: var(--cor); }
+.topo h1 { grid-column: 1; grid-row: 2; padding: 72px 16px 0 var(--borda); line-height: 0.92; }
+.chamada { grid-column: 1; grid-row: 3; margin-top: 32px; }
+.figuras { grid-column: 1 / 3; grid-row: 1 / -1; justify-self: end; width: 58%; padding-top: 88px; pointer-events: none; }
+.figuras .figura::before { display: none; }
+.figuras .figura[data-tipo="dono"], .figuras .figura[data-tipo="foto"] { justify-self: end; width: 78%; }
+.topo .abre .fichas { grid-column: 1; grid-row: 4; align-self: end; padding: 32px 16px 28px var(--borda); }
+.sobre .figura, .naCor .figura { --forma: 50%; --forma-cor: var(--cor); }
+.sobre .figura::before, .naCor .figura::before { inset: auto 6% 40px; aspect-ratio: 1; }
+.naCor .figura { --forma-cor: #000; }
+.root .rodape { margin-top: 0; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding-top: 84px; }
+  .abre::before { position: absolute; left: 0; right: 0; bottom: 92px; height: 78vw; }
+  .topo h1 { padding: 0 20px; }
+  .chamada { margin-top: 20px; }
+  .figuras { width: 100%; padding: 0; justify-self: auto; }
+  .topo .abre .fichas { width: 100%; min-height: 92px; padding: 22px 12px; }
+  .figuras .figura[data-tipo="dono"], .figuras .figura[data-tipo="foto"] { width: 78%; justify-self: center; }
+}

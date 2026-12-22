@@ -1,0 +1,131 @@
+.wrapper {
+  --card: var(--surface);
+  /* Destaque neutro: botões principais usam .btn-primary (cor do nicho). */
+  --primary: var(--foreground);
+  --muted-foreground: var(--muted);
+  --produtos-success: var(--status-confirmado);
+  --produtos-warning: var(--status-aguardando);
+  --produtos-danger: var(--error);
+  --produtos-info: var(--accent);
+}
+
+.overlay {
+  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.inputWithIcon {
+  padding-left: 2.5rem;
+}
+
+.tabActive {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+
+.tabInactive {
+  background: transparent;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+
+.tabInactive:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, var(--card));
+  color: var(--foreground);
+}
+
+.kpiChip {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.kpiChipDanger {
+  border-color: color-mix(in srgb, var(--produtos-danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--produtos-danger) 8%, var(--card));
+}
+
+.gatilhoCard {
+  background: var(--card);
+  min-width: 280px;
+  flex-shrink: 0;
+}
+
+.gatilhoScroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.produtoCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.badgeDestaque {
+  background: color-mix(in srgb, var(--produtos-warning) 85%, var(--foreground));
+  color: var(--background);
+}
+
+.badgePromo {
+  background: color-mix(in srgb, var(--produtos-danger) 75%, var(--foreground));
+  color: var(--background);
+}
+
+.zebraRow:nth-child(even) {
+  background: color-mix(in srgb, var(--foreground) 3%, var(--card));
+}
+
+.badgeEntrada {
+  background: color-mix(in srgb, var(--produtos-success) 18%, var(--card));
+  color: var(--produtos-success);
+  border: 1px solid color-mix(in srgb, var(--produtos-success) 35%, var(--border));
+}
+
+.badgeSaida {
+  background: color-mix(in srgb, var(--produtos-danger) 15%, var(--card));
+  color: var(--produtos-danger);
+  border: 1px solid color-mix(in srgb, var(--produtos-danger) 35%, var(--border));
+}
+
+.badgeAjuste {
+  background: color-mix(in srgb, var(--produtos-info) 15%, var(--card));
+  color: var(--produtos-info);
+  border: 1px solid color-mix(in srgb, var(--produtos-info) 35%, var(--border));
+}
+
+.sectionDivider {
+  border-top: 1px solid var(--border);
+}
+
+.dropzone {
+  border: 2px dashed var(--border);
+  background: color-mix(in srgb, var(--muted-foreground) 6%, var(--card));
+}
+
+.dropzone:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+}

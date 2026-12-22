@@ -1,0 +1,46 @@
+/* Street: cor chapada, letreiro alto e apertado, explosão preta e fita torta. */
+.root { --caixa: uppercase; --raio: 12px; }
+.root h1, .root h2 { line-height: 1.1; }
+/* ---- topo e figuras ---- */
+.root { --papel: #f6f6f1; --raio: 14px; }
+.root h1, .root h2 { line-height: 1.02; }
+.cabeca, .topo { background: var(--cor); color: var(--sobre-cor); }
+.root .topo .botao { background: #101010; color: #fff; }
+.abre { --col: 53vw; --area: 38vw; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1.3fr; padding: 0 var(--borda); }
+.explosao { position: absolute; right: -4vw; bottom: -14vw; width: 58vw; fill: #101010; }
+.topo h1 { grid-column: 1; grid-row: 2; }
+.chamada { grid-column: 1; grid-row: 3; margin-top: 32px; }
+.figuras { grid-column: 2; grid-row: 1 / -1; }
+.figuras .figura::before { display: none; }
+.figuras .figura[data-tipo="foto"] { margin: 24px 0 110px; rotate: 2deg; border: 10px solid #fff; }
+.topo .abre .fichas { position: absolute; left: -3vw; right: -3vw; bottom: 34px; justify-content: center; padding: 16px 0; background: #101010; color: #fff; rotate: -2deg; box-shadow: 0 0 0 4px var(--cor); }
+.topo .abre .fichas li { flex: 0 1 400px; display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+.topo .abre .fichas strong { font-size: 32px; text-transform: uppercase; }
+.servicos { gap: 14px; }
+.servicos li { flex-basis: calc((100% - 42px) / 4); min-width: 260px; }
+.servicos button, .servicos button:not([data-foto]) { padding: 0 0 24px; overflow: hidden; background: #fff; color: #101010; }
+.servicos button:not([data-foto]) { padding: 32px 20px; }
+.janela { height: 270px; border-radius: 0; }
+.servicos b { font-size: 32px; }
+.servicos button:hover { background: var(--cor); color: var(--sobre-cor); }
+.sobre { background: #101010; color: #fff; }
+.sobre .figura { --forma: 50%; }
+.sobre .figura::before { inset: auto 4% 24px; aspect-ratio: 1; }
+.root .planos li { background: #101010; color: #fff; }
+.root .planos .botao { background: var(--cor); color: var(--sobre-cor); }
+.retrato { background: var(--cor); }
+.placa { box-shadow: none; width: 88%; background: #101010; color: #fff; rotate: -2deg; }
+.falas figure:nth-child(odd) { background: #101010; color: #fff; }
+.falas figure:nth-child(even) { background: var(--cor); color: var(--sobre-cor); }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 16px 0 0; }
+  .explosao { width: 128vw; right: -14vw; bottom: -12vw; }
+  .chamada { margin-top: 20px; }
+  .figuras { height: 112vw; }
+  .topo .abre .fichas { bottom: 14px; padding: 12px 4vw; }
+  .topo .abre .fichas li { flex: 1; display: grid; gap: 0; }
+  .topo .abre .fichas strong { font-size: 19px; }
+  .figuras .figura[data-tipo="foto"] { margin: 0 24px 96px; }
+  .servicos li { flex-basis: 100%; min-width: 0; }
+  .janela { height: 220px; }
+}

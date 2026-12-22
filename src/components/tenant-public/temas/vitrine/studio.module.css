@@ -1,0 +1,39 @@
+/* Studio: painel de blocos com cantos largos; a figura sai por cima do bloco dela. */
+.root { --papel: #fff; --tinta: #15161a; --cartao: #f3f3f1; --raio: 28px; --raio-p: 999px; --peso: 500; --aperto: -0.055em; --sombra: none; }
+.servicos button, .servicos button:not([data-foto]) { padding: 12px 12px 30px; background: var(--cartao); color: var(--tinta); }
+.servicos button:not([data-foto]) { padding: 32px 24px; }
+.janela { height: 300px; border-radius: 18px; }
+.escura { margin-inline: 12px; border-radius: 28px; padding-inline: max(20px, calc((100% - 1256px) / 2)); }
+.mural { margin-inline: 0; }
+.mural li > button:first-child, .mural figure { border-radius: 18px; }
+.placa { margin-top: 0; width: 100%; background: none; padding-bottom: 0; }
+.naCor { margin-inline: 12px; border-radius: 28px; padding-inline: max(20px, calc((100% - 1256px) / 2)); }
+.quadro { background: #fff; }
+.quadro:not([data-mapa]) { background: var(--cartao); }
+.rodape { margin: 0 12px 12px; border-radius: 28px; }
+/* ---- topo e figuras ---- */
+.topo { padding: 0 12px; }
+.abre { --col: 52vw; --area: 46vw; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr auto; gap: 0 12px; height: clamp(640px, calc(100svh - 96px), 900px); }
+.abre::before { content: ""; grid-column: 1; grid-row: 1 / 5; border-radius: 28px; background: var(--cor); }
+.topo h1 { grid-column: 1; grid-row: 2; padding: 0 28px; color: var(--sobre-cor); line-height: 0.98; }
+.chamada { grid-column: 1; grid-row: 3; margin-top: 32px; color: var(--sobre-cor); }
+.root .topo .botao { background: var(--tinta); color: #fff; }
+.figuras { grid-column: 2; grid-row: 1 / 5; }
+.figuras .figura { --forma: 28px; --forma-cor: color-mix(in oklab, var(--cor) 24%, #fff); overflow: hidden; border-radius: 0 0 28px 28px; }
+.figuras .figura::before { inset: 12% 0 0; }
+.figuras .figura[data-tipo="foto"] { border-radius: 28px; }
+.topo .abre .fichas { grid-column: 1 / -1; grid-row: 5; margin-top: 12px; gap: 12px; }
+.topo .abre .fichas li { min-height: 116px; border-radius: 28px; background: var(--cartao); }
+.topo .abre .fichas li[data-ficha="livre"] { background: var(--tinta); color: #fff; }
+.sobre { margin-inline: 12px; border-radius: 28px; padding-inline: max(20px, calc((100% - 1256px) / 2)); }
+.sobre .figura { --forma: 50%; }
+.sobre .figura::before { inset: auto 6% 32px; aspect-ratio: 1; }
+@media (max-width: 900px) {
+  .abre { gap: 0; padding: 0; height: auto; }
+  .abre::before { display: none; }
+  .topo h1 { padding: 48px 16px 0; border-radius: 24px 24px 0 0; background: var(--cor); }
+  .chamada { margin: 0; padding: 22px 16px 28px; border-radius: 0 0 24px 24px; background: var(--cor); }
+  .figuras { height: 100vw; margin-top: 8px; }
+  .topo .abre .fichas { gap: 8px; margin-top: 8px; padding: 0; }
+  .topo .abre .fichas li { min-height: 104px; padding: 12px 6px; border-radius: 20px; }
+}

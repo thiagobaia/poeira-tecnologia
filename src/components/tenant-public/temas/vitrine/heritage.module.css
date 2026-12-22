@@ -1,0 +1,42 @@
+/* Heritage: moldura em volta da página, medalhão oval no topo e fio duplo. */
+.root { --tinta: color-mix(in oklab, var(--cor) 30%, #100a08); --papel: color-mix(in oklab, var(--cor) 6%, #fffdf9); --cartao: color-mix(in oklab, var(--cor) 15%, #fffdf9); --raio: 3px; --raio-p: 3px; --peso: 400; --aperto: -0.045em; --sombra: none; --lado: max(28px, calc((100% - 1240px) / 2)); border: clamp(8px, 1.1vw, 16px) solid var(--tinta); font-size: 18px; }
+.root .botao { background: var(--tinta); color: var(--papel); }
+.root h2 { font-size: clamp(46px, 6.2vw, 92px); }
+.root [id="servicos"] { padding-bottom: var(--vao); background: var(--tinta); color: var(--papel); }
+.servicos button, .servicos button:not([data-foto]) { padding: 22px 22px 30px; background: var(--cartao); color: var(--tinta); }
+.janela { height: 340px; }
+.root [id="servicos"] .botaoVazado { color: var(--papel); }
+.escura { margin-top: var(--vao); background: var(--cartao); color: var(--tinta); }
+.retrato { border-radius: 3px; }
+.placa { width: 100%; margin: 0; padding: 20px 0 0; background: none; }
+.naCor { background: var(--tinta); color: var(--papel); }
+.root .planos .botao { background: var(--tinta); color: var(--papel); }
+.falas blockquote { font: 400 clamp(22px, 2vw, 28px) / 1.35 var(--letreiro); }
+@media (max-width: 900px) {
+  .servicos button, .servicos button:not([data-foto]) { padding: 14px 14px 24px; }
+  .janela { height: 230px; }
+}
+.root .rodape .botao { background: var(--papel); color: var(--tinta); }
+.escura + .naCor { margin-top: 0; }
+/* ---- topo e figuras ---- */
+.cabeca { border-bottom: 1px solid color-mix(in srgb, var(--tinta) 25%, transparent); }
+.abre { --col: 48vw; --area: 40vw; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; padding: 0 var(--borda); }
+.topo h1 { grid-column: 1; grid-row: 2; }
+.chamada { grid-column: 1; grid-row: 3; margin-top: 24px; }
+.chamada .frase { font: 400 26px / 1.3 var(--letreiro); }
+.figuras { grid-column: 2; grid-row: 1 / -1; align-self: center; width: min(80%, 520px); height: min(88%, 700px); margin: 0 auto; }
+.figuras .figura { --forma: 50%; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 46% 46%; }
+.figuras .figura::before { inset: 8% 0 0; }
+.figuras::before { content: ""; position: absolute; inset: 8% 0 0; border-radius: 50%; box-shadow: 0 0 0 10px var(--papel), 0 0 0 12px var(--cor); }
+.figuras .figura[data-tipo="foto"] { margin-top: 8%; border-radius: 50%; }
+.topo .abre .fichas { grid-column: 1; grid-row: 4; align-self: end; margin-bottom: 36px; padding-top: 24px; border-top: 6px double color-mix(in srgb, var(--tinta) 45%, transparent); }
+.sobre { background: var(--cartao); }
+.sobre .figura { --forma: 50%; }
+.sobre .figura::before { inset: 14% 12% 20px; }
+.naCor .figura { --forma: 50%; --forma-cor: var(--cor); }
+.naCor .figura::before { inset: 14% 12% 20px; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 24px 0 0; }
+  .figuras { width: 82vw; height: 108vw; }
+  .topo .abre .fichas { align-self: stretch; margin: 20px 16px 0; padding: 18px 0 24px; }
+}

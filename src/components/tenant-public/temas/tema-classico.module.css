@@ -1,0 +1,1379 @@
+/*
+ * Tema Clássico — "Navalha".
+ * Escuro, condensada pesada, canto reto, faixas de cor chapada, tudo centralizado.
+ * Cores vêm do host [data-tema-store] (getClassicoCssVars).
+ * Medidas do brief em px convertidas para rem (respeita a fonte do sistema).
+ */
+
+.root {
+  /* As cores (--base, --faixa, --destaque e derivadas) vêm do host [data-tema-store]. */
+  --header: 0px;
+  --barra-inferior: 0px; /* a barra de agendar do celular é da base do site */
+
+  min-height: 100dvh;
+  background: var(--base);
+  color: var(--base-ink);
+  font-size: 1.0625rem;
+  font-stretch: 100%;
+  line-height: 1.5;
+  text-align: center;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+/* :where() zera a especificidade: as classes de cada botão continuam valendo. */
+:where(.root) a {
+  color: inherit;
+}
+
+:where(.root) button {
+  color: inherit;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root :focus-visible {
+  outline: 0.1875rem solid var(--destaque);
+  outline-offset: -0.1875rem;
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Tipografia de display: condensada pesada. */
+.titulo,
+.nome,
+.statusValor,
+.acao,
+.servicoNome,
+.preco,
+.segmento,
+.grupoRotulo,
+.selo,
+.proInicial,
+.proNome,
+.trilhoContador,
+.media,
+.mediaTotal,
+.lerTodas,
+.endereco,
+.ondeBotao,
+.horarios,
+.sobreFrase,
+.rodapeNome,
+.barraTopoNome,
+.headerNome,
+.headerNav,
+.headerAgendar {
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 0.84;
+  overflow-wrap: anywhere;
+}
+
+.tituloServicos {
+  font-size: 4rem;
+}
+
+.tituloEquipe,
+.tituloMedio {
+  font-size: 3.75rem;
+}
+
+/* ---------- Barra do topo (celular) ---------- */
+
+.barraTopo {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr 3.25rem;
+  height: 3.25rem;
+  border-bottom: 1px solid var(--linha);
+  background: var(--base);
+}
+
+.barraTopoIcone,
+.barraTopoVazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--base-ink);
+}
+
+.barraTopoIcone:first-child,
+.barraTopoVazio:first-child {
+  border-right: 1px solid var(--linha);
+}
+
+.barraTopoIcone:last-child,
+.barraTopoVazio:last-child {
+  border-left: 1px solid var(--linha);
+}
+
+/* Várias unidades (celular): faixa fina logo abaixo da barra do topo. */
+.barraUnidadeFaixa {
+  height: 2.75rem;
+  border-bottom: 1px solid var(--linha);
+  background: var(--base);
+}
+
+.barraUnidade {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--base-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.headerUnidade {
+  display: none;
+}
+
+.barraTopoNome {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerComputador {
+  display: none;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+}
+
+/* Com foto: foto e nome na mesma célula; o nome fica no pé da foto. */
+.hero[data-foto="sim"] {
+  display: grid;
+}
+
+.hero[data-foto="sim"] > .heroFoto,
+.hero[data-foto="sim"] > .nome {
+  grid-area: 1 / 1;
+}
+
+.heroFoto {
+  position: relative;
+  height: 30rem;
+  overflow: hidden;
+  background: var(--superficie);
+}
+
+.heroImagem {
+  object-fit: cover;
+}
+
+.heroGradiente {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 17.5rem;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--base) 72%, transparent) 50%,
+    var(--base) 100%
+  );
+}
+
+.nome {
+  --nome-max: 5.75rem;
+  position: relative;
+  display: -webkit-box;
+  max-width: 82.5rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  overflow: hidden;
+  font-size: min(var(--nome-max), calc((100vw - 2rem) / (var(--maior-palavra, 8) * 0.5)));
+  font-weight: 900;
+  line-height: 0.84;
+  /* Caixa alta com 0.84 cortava o til e o acento da primeira linha. */
+  padding-top: 0.2em;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  animation: entrada 250ms ease-out both;
+}
+
+.nomeG {
+  --nome-max: 5.75rem;
+}
+
+.nomeM {
+  --nome-max: 4.75rem;
+}
+
+.nomeP {
+  --nome-max: 3.75rem;
+}
+
+.hero[data-foto="nao"] .nome {
+  margin-top: 0;
+  padding-top: 2.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.hero[data-foto="sim"] .nome {
+  z-index: 1;
+  align-self: end;
+  justify-self: center;
+  padding-bottom: 1.25rem;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Faixa de status ---------- */
+
+.status {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas, 3), minmax(0, 1fr));
+  margin-top: 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+
+.statusCelula {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.875rem 0.375rem;
+  text-decoration: none;
+}
+
+.statusCelula + .statusCelula {
+  border-left: 1px solid var(--linha);
+}
+
+.statusValor {
+  max-width: 100%;
+  font-size: 1.375rem;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.statusAberto {
+  color: var(--verde);
+}
+
+.statusFechado {
+  color: var(--base-ink-2);
+}
+
+.statusNota {
+  color: var(--destaque);
+}
+
+.statusLegenda {
+  color: var(--base-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.soComputador {
+  display: none;
+}
+
+/* ---------- Ações ---------- */
+
+.acoes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border-bottom: 1px solid var(--linha);
+}
+
+.acao {
+  display: flex;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.acao + .acao {
+  border-left: 1px solid var(--linha);
+}
+
+/* ---------- Seções ---------- */
+
+.secao {
+  padding: 3.5rem 1rem 3rem;
+}
+
+.secaoColada {
+  padding-top: 0;
+}
+
+.faixa {
+  --linha: var(--linha-faixa);
+  background: var(--faixa);
+  color: var(--faixa-ink);
+}
+
+.subtitulo {
+  margin: 0.75rem 0 0;
+  color: var(--faixa-ink-2);
+  font-size: 0.9375rem;
+}
+
+/* Seletor de categorias: barra segmentada. */
+.segmentos {
+  display: flex;
+  max-width: 37.5rem;
+  margin: 1.75rem auto 0;
+  overflow-x: auto;
+  border: 2px solid var(--faixa-ink);
+  scrollbar-width: none;
+}
+
+.segmento {
+  flex: 1 0 auto;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.segmento + .segmento {
+  border-left: 2px solid var(--faixa-ink);
+}
+
+.segmento[aria-pressed="true"] {
+  background: var(--faixa-ink);
+  color: var(--faixa);
+}
+
+.grupos {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.grupo {
+  margin-top: 2rem;
+}
+
+.grupoRotulo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.grupoRotulo::before,
+.grupoRotulo::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: currentColor;
+}
+
+.listaServicos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listaEstreita {
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+}
+
+.listaServicos > li + li {
+  border-top: 1px solid var(--linha-faixa);
+}
+
+.servico {
+  display: grid;
+  width: 100%;
+  min-height: 3.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.servico:hover,
+.servico:active {
+  background: color-mix(in srgb, var(--faixa-ink) 6%, transparent);
+}
+
+.servicoTexto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.servicoNome {
+  font-size: 1.5625rem;
+  font-weight: 800;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.servicoSub {
+  color: var(--faixa-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.servicoAcao {
+  color: var(--destaque-faixa);
+  font-weight: 700;
+}
+
+.selo {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--faixa-ink);
+  color: var(--destaque);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.preco {
+  display: flex;
+  align-items: flex-start;
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.precoMoeda {
+  margin-right: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.precoPeriodo {
+  align-self: flex-end;
+  margin-left: 0.125rem;
+  color: var(--faixa-ink-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* ---------- Quem atende ---------- */
+
+.equipe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 2rem -1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipe > li {
+  outline: 1px solid var(--linha);
+}
+
+.pro {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0 0.875rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.proFoto {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--superficie);
+}
+
+.pro[aria-pressed="true"] .proFoto {
+  box-shadow: inset 0 0 0 0.25rem var(--destaque);
+}
+
+.proImagem {
+  object-fit: cover;
+}
+
+.proInicial {
+  color: var(--destaque);
+  font-size: 5.75rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.proNome {
+  margin-top: 0.5rem;
+  padding: 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.proFuncao {
+  padding: 0 0.25rem;
+  color: var(--base-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+/* ---------- Trabalhos ---------- */
+
+.secaoTrabalhos {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.trilho {
+  display: flex;
+  margin: 2rem 0 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.trilhoItem {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.trabalho {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 29.375rem;
+  padding: 0;
+  border: 0;
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.trabalho:disabled {
+  cursor: default;
+}
+
+.trabalhoFoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trabalhoSelo {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--base);
+  color: var(--base-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.trabalhoLegenda {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.5rem 0.75rem;
+  background: color-mix(in srgb, var(--base) 80%, transparent);
+  color: var(--base-ink);
+  font-size: 0.9375rem;
+}
+
+.trilhoBarra {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 3.5rem;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+
+.trilhoSeta {
+  height: 3.5rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+
+.trilhoSeta:first-child {
+  border-right: 1px solid var(--linha);
+}
+
+.trilhoSeta:last-child {
+  border-left: 1px solid var(--linha);
+}
+
+.trilhoSeta:disabled {
+  color: var(--base-ink-2);
+  cursor: default;
+}
+
+.trilhoContador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Avaliações (faixa no destaque) ---------- */
+
+.destaqueFundo {
+  background: var(--destaque);
+  color: var(--destaque-ink);
+}
+
+.media {
+  margin: 0;
+  font-size: 11.875rem;
+  font-weight: 900;
+  line-height: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.mediaEstrelas {
+  display: block;
+  margin-top: 1.75rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+}
+
+.mediaTotal {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.estrelas {
+  color: currentColor;
+}
+
+.estrelasVazias {
+  opacity: 0.3;
+}
+
+.avaliacoes {
+  max-width: 75rem;
+  margin: 2.5rem auto 0;
+}
+
+.citacao,
+.avaliacao {
+  margin: 0;
+}
+
+.avaliacao {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid currentColor;
+}
+
+.avaliacaoEstrelas {
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+}
+
+.citacao .avaliacaoEstrelas {
+  display: none;
+}
+
+.citacaoTexto {
+  max-width: 32ch;
+  margin: 0 auto;
+  font-size: 1.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.avaliacaoTexto {
+  max-width: 40ch;
+  margin: 0.5rem auto 0;
+  font-size: 1.0625rem;
+}
+
+.avaliacaoAutor {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.avaliacaoResposta {
+  max-width: 40ch;
+  margin: 0.75rem auto 0;
+  font-size: 0.9375rem;
+}
+
+.lerTodas {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding: 0 1.5rem;
+  border: 2px solid currentColor;
+  background: transparent;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+/* ---------- Onde fica ---------- */
+
+.ondeGrid {
+  display: flex;
+  max-width: 62.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin: 2rem auto 0;
+}
+
+.ondeEndereco {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.endereco {
+  max-width: 20ch;
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.enderecoLocal {
+  margin: 0.75rem 0 0;
+  color: var(--faixa-ink-2);
+}
+
+.ondeBotoes {
+  display: grid;
+  width: 100%;
+  max-width: 30rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 1.5rem;
+  border: 2px solid var(--faixa-ink);
+}
+
+.ondeBotao {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ondeBotao + .ondeBotao {
+  border-left: 2px solid var(--faixa-ink);
+}
+
+.redes {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rede {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--faixa-ink);
+}
+
+.horarios {
+  width: 100%;
+  max-width: 18.75rem;
+  border-collapse: collapse;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.horarios th,
+.horarios td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--linha-faixa);
+  font-weight: inherit;
+}
+
+.horarios th {
+  text-align: left;
+}
+
+.horarios td {
+  text-align: right;
+}
+
+.hoje th,
+.hoje td {
+  background: var(--faixa-ink);
+  color: var(--faixa);
+}
+
+/* ---------- Sobre ---------- */
+
+.sobreFrase {
+  max-width: 68.75rem;
+  margin: 0 auto;
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.sobreResto {
+  max-width: 32ch;
+  margin: 1.5rem auto 0;
+  color: var(--base-ink-2);
+  white-space: pre-line;
+}
+
+/* ---------- Dúvidas ---------- */
+
+.secaoDuvidas {
+  border-top: 1px solid var(--linha);
+}
+
+.faq {
+  max-width: 47.5rem;
+  margin: 2rem auto 0;
+  border-top: 1px solid var(--linha);
+  text-align: left;
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--linha);
+}
+
+.faqPergunta {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faqPergunta::-webkit-details-marker {
+  display: none;
+}
+
+.faqMais {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+}
+
+.faqMais::before,
+.faqMais::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.75rem;
+  height: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.faqMais::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.faqItem[open] .faqMais::after {
+  display: none;
+}
+
+.faqResposta {
+  max-width: 60ch;
+  margin: 0;
+  padding: 0 0 1rem;
+  color: var(--base-ink-2);
+  white-space: pre-line;
+}
+
+/* ---------- Rodapé ---------- */
+
+.rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem calc(var(--barra-inferior) + 2rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--linha);
+  color: var(--base-ink-2);
+}
+
+.rodape p {
+  margin: 0;
+}
+
+.rodapeEndereco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  order: 1;
+}
+
+.rodapeNome {
+  color: var(--base-ink);
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 0.85;
+  order: 0;
+}
+
+.rodapeLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  order: 2;
+}
+
+.rodapeLinks a {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  color: var(--base-ink);
+}
+
+/* ========================================================================= */
+/* Computador                                                                */
+/* ========================================================================= */
+
+@media (min-width: 64rem) {
+  .root {
+    --header: 4.5rem;
+    --barra-inferior: 0px;
+    padding-top: var(--header);
+    font-size: 1.125rem;
+  }
+
+  .barraTopo,
+  .barraUnidadeFaixa {
+    display: none;
+  }
+
+  .headerUnidade {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1.25rem;
+    border-left: 1px solid var(--linha);
+    color: var(--base-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .headerComputador {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    display: grid;
+    height: var(--header);
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-bottom: 1px solid var(--linha);
+    background: var(--base);
+  }
+
+  .headerNome {
+    padding-left: 1.5rem;
+    overflow: hidden;
+    font-size: 1.375rem;
+    font-weight: 900;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .headerLogo {
+    width: auto;
+    height: 2.5rem;
+    object-fit: contain;
+  }
+
+  .headerNav {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .headerNav a {
+    text-decoration: none;
+  }
+
+  .headerNav a:hover {
+    color: var(--destaque);
+  }
+
+  .headerAcoes {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .headerWhats {
+    display: flex;
+    width: 4.5rem;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid var(--linha);
+  }
+
+  .headerAgendar {
+    height: 100%;
+    padding: 0 1.75rem;
+    white-space: nowrap;
+    border: 0;
+    background: var(--destaque);
+    color: var(--destaque-ink);
+    font-size: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .heroFoto {
+    height: 40rem;
+  }
+
+  .heroGradiente {
+    height: 23.75rem;
+  }
+
+  .nome {
+    --nome-max: 11.25rem;
+    font-size: min(
+      var(--nome-max),
+      calc((min(100vw, 82.5rem) - 2rem) / (var(--maior-palavra, 8) * 0.5))
+    );
+  }
+
+  .nomeG {
+    --nome-max: 11.25rem;
+  }
+
+  .nomeM {
+    --nome-max: 9.75rem;
+  }
+
+  .nomeP {
+    --nome-max: 7.5rem;
+  }
+
+  /* Foto estreita (< 1200px): no computador vira topo tipográfico. */
+  .hero[data-foto-larga="nao"] .heroFoto {
+    display: none;
+  }
+
+  .hero[data-foto-larga="nao"] {
+    display: block;
+  }
+
+  .hero[data-foto-larga="nao"] .nome {
+    padding-top: 4rem;
+    padding-bottom: 2rem;
+  }
+
+  .hero[data-foto="sim"] .nome {
+    padding-bottom: 2rem;
+  }
+
+  .status {
+    grid-template-columns: repeat(var(--colunas-computador, 4), minmax(0, 1fr));
+  }
+
+  .soComputador {
+    display: flex;
+  }
+
+  .statusCelula {
+    padding: 1.25rem 0.5rem;
+  }
+
+  .statusValor {
+    font-size: 1.75rem;
+  }
+
+  .statusLegenda {
+    font-size: 0.875rem;
+  }
+
+  .secao {
+    padding: 6rem 2rem;
+  }
+
+  .secaoColada {
+    padding-top: 0;
+  }
+
+  .secaoTrabalhos {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .tituloServicos {
+    font-size: 7.5rem;
+  }
+
+  .tituloEquipe,
+  .tituloMedio {
+    font-size: 6rem;
+  }
+
+  .grupos[data-colunas="sim"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 3.5rem;
+  }
+
+  .grupos[data-colunas="nao"] {
+    max-width: 40rem;
+  }
+
+  .grupo {
+    margin-top: 3rem;
+  }
+
+  .equipe {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1px;
+    margin: 3rem 0 0;
+    background: transparent;
+  }
+
+  .equipe > li {
+    width: 17.5rem;
+    outline: 1px solid var(--linha);
+  }
+
+  .proInicial {
+    font-size: 10rem;
+  }
+
+  .trilho {
+    gap: 2px;
+  }
+
+  .trilhoItem {
+    flex: 0 0 calc((100% - 4px) / 3);
+  }
+
+  .trabalho {
+    height: 33.75rem;
+  }
+
+  .media {
+    font-size: 18.75rem;
+  }
+
+  .avaliacoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+    text-align: left;
+  }
+
+  .citacao,
+  .avaliacao {
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 2px solid currentColor;
+  }
+
+  .citacao .avaliacaoEstrelas {
+    display: inline;
+  }
+
+  .citacaoTexto,
+  .avaliacaoTexto,
+  .avaliacaoResposta {
+    max-width: none;
+    margin: 0.5rem 0 0;
+  }
+
+  .citacaoTexto {
+    font-size: 1.5rem;
+  }
+
+  .ondeGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 4rem;
+    text-align: left;
+  }
+
+  .ondeEndereco {
+    align-items: flex-start;
+  }
+
+  .horarios {
+    justify-self: end;
+  }
+
+  .sobreFrase {
+    font-size: 6.5rem;
+  }
+
+  .rodape {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 3rem 2rem;
+  }
+
+  .rodapeEndereco {
+    order: 0;
+    text-align: left;
+  }
+
+  .rodapeNome {
+    order: 1;
+  }
+
+  .rodapeLinks {
+    order: 2;
+    justify-content: flex-end;
+  }
+}
+
+/* Computador estreito: header mais compacto para caber tudo numa linha. */
+@media (min-width: 64rem) and (max-width: 80rem) {
+  .headerNav {
+    gap: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .headerAgendar {
+    padding: 0 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .headerWhats {
+    width: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nome {
+    animation: none;
+  }
+}

@@ -1,0 +1,61 @@
+/* Craft: a figura é um adesivo de borda branca e as fichas são selos; oficina de papel. */
+.root { --papel: color-mix(in oklab, var(--cor) 9%, #fbf8f2); --tinta: #1b1713; --cartao: #fff; --raio: 6px; --raio-p: 6px; --peso: 700; --aperto: -0.055em; --sombra: none; }
+.root .botao { background: var(--tinta); color: #fff; }
+.servicos { gap: 16px; }
+.servicos li:nth-child(5n + 1), .servicos li:nth-child(5n + 2) { flex-basis: calc((100% - 16px) / 2); }
+.servicos button, .servicos button:not([data-foto]) { padding: 0 0 28px; background: var(--cartao); color: var(--tinta); overflow: hidden; }
+.servicos button:not([data-foto]) { padding: 32px 24px; }
+.janela { height: 330px; border-radius: 0; }
+.escura { margin-top: 0; background: none; color: inherit; padding-bottom: 0; }
+.mural { display: block; columns: 4; column-gap: 12px; }
+.mural li, .mural [data-tamanho] { break-inside: avoid; margin-bottom: 12px; height: 300px; }
+.mural li:nth-child(4n + 1), .mural li:nth-child(4n) { height: 430px; }
+.mural[data-poucos] { display: flex; gap: 12px; }
+.placa { width: 100%; margin: 0; padding: 18px 0; background: none; box-shadow: none; }
+.root .naCor .botao { background: var(--tinta); }
+@media (max-width: 1000px) {
+  .mural { columns: 2; }
+}
+@media (max-width: 700px) {
+  .servicos li:nth-child(n) { flex-basis: 100%; }
+  .janela { height: 220px; }
+  .mural li:nth-child(n) { height: 210px; margin-bottom: 8px; }
+  .mural li:nth-child(4n + 1), .mural li:nth-child(4n) { height: 290px; }
+  .mural { column-gap: 8px; }
+}
+.root .rodape .botao { background: var(--papel); color: var(--tinta); }
+.servicos li:last-child:nth-child(5n + 1) .janela, .servicos li:last-child:nth-child(5n + 3) .janela { height: clamp(220px, 34vw, 460px); }
+/* ---- topo e figuras ---- */
+.root { --papel: color-mix(in oklab, var(--cor) 14%, #fbf6ea); }
+.topo { background: var(--cor); color: var(--sobre-cor-grande); }
+.cabeca { background: var(--cor); color: var(--sobre-cor-grande); font-size: 19px; font-weight: 700; }
+.abre { --col: 94vw; --area: 31vw; grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 16px var(--borda) 0; height: clamp(660px, calc(100svh - 84px), 900px); }
+.topo h1 { grid-column: 1 / -1; line-height: 0.92; }
+.figuras { grid-column: 2; grid-row: 2; margin-top: 32px; }
+.figuras .figura::before { display: none; }
+.figura[data-tipo] img { filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 5px 0 #fff); }
+.figuras .figura[data-tipo="arte"] img { transform: rotate(-3deg) translateY(3%); transform-origin: 50% 100%; }
+.figura[data-tipo="foto"] img { filter: none; }
+.figuras .figura[data-tipo="foto"] { margin-bottom: 40px; border: 10px solid #fff; rotate: -3deg; }
+.chamada { grid-column: 1; grid-row: 2; align-self: center; }
+.chamada .botoes { flex-direction: column; align-items: center; margin: 0; }
+.chamada .botoes > * { min-width: 220px; }
+.topo .abre .fichas { position: static; grid-column: 3; grid-row: 2; align-self: center; flex-direction: column; align-items: center; }
+.topo .abre .fichas li { flex: none; width: 184px; height: 184px; padding: 0 20px; border-radius: 50%; background: #1b1713; color: #fff; rotate: 8deg; }
+.topo .abre .fichas li:nth-child(2) { margin: -28px 0 -28px -120px; background: #fff; color: #1b1713; rotate: -7deg; }
+.topo .abre .fichas li:nth-child(3) { width: 152px; height: 152px; background: var(--papel); color: #1b1713; rotate: 5deg; }
+.topo .abre .fichas strong { font-size: 26px; line-height: 1; }
+.naCor h2 { color: var(--sobre-cor-grande); }
+.sobre { background: #1b1713; color: #fff; }
+.sobre .figura { --forma: 50%; }
+.sobre .figura::before { inset: auto 5% 24px; aspect-ratio: 1; }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 12px 0 0; }
+  .chamada { align-self: auto; }
+  .chamada .botoes { flex-direction: row; }
+  .chamada .botoes > * { min-width: 0; }
+  .figuras { height: 96vw; }
+  .topo .abre .fichas { flex-direction: row; justify-content: center; width: 100%; margin-top: -14vw; padding: 0 0 24px; position: relative; }
+  .topo .abre .fichas li, .topo .abre .fichas li:nth-child(n) { width: 32vw; height: 32vw; margin: 0 -1vw; padding: 0 8px; }
+  .topo .abre .fichas strong { font-size: 18px; }
+}

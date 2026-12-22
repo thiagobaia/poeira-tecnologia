@@ -1,0 +1,92 @@
+.wrapper {
+  --card: var(--surface);
+  /* Destaque neutro: botões principais usam .btn-primary (cor do nicho). */
+  --primary: var(--foreground);
+  --muted-foreground: var(--muted);
+  --prof-success: var(--status-confirmado);
+  --prof-danger: var(--error);
+  --prof-info: var(--accent);
+}
+
+.kpiChip {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.profissionalCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.sectionDivider {
+  border-top: 1px solid var(--border);
+}
+
+.sectionCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.dropzone {
+  border: 2px dashed var(--border);
+  background: color-mix(in srgb, var(--muted-foreground) 6%, var(--card));
+}
+
+.dropzone:hover,
+.dropzoneActive {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+
+.badgeAtivo {
+  background: color-mix(in srgb, var(--prof-success) 18%, var(--card));
+  color: var(--prof-success);
+  border: 1px solid color-mix(in srgb, var(--prof-success) 35%, var(--border));
+}
+
+.badgeInativo {
+  background: color-mix(in srgb, var(--muted-foreground) 15%, var(--card));
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+}
+
+.badgeEspecialidade {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+}
+
+.diaDotAtivo {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.diaDotInativo {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--muted-foreground) 35%, var(--border));
+}
+
+.formFooter {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 24px color-mix(in srgb, var(--foreground) 6%, transparent);
+}

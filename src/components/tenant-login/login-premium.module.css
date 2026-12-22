@@ -1,0 +1,184 @@
+.formSide {
+  background: var(--bg-premium);
+  color: var(--text-premium);
+}
+
+.homeLink {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted-premium);
+  transition: color 200ms ease;
+}
+
+.homeLink:hover {
+  color: var(--text-premium);
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-premium);
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted-premium);
+}
+
+.decorLine {
+  width: 40px;
+  height: 0.5px;
+  margin: 20px 0;
+  background: var(--accent);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted-premium);
+}
+
+.input {
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-bottom: 0.5px solid var(--border-premium);
+  border-radius: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--text-premium);
+  outline: none;
+  transition: border-color 200ms ease;
+}
+
+.input::placeholder {
+  color: var(--text-muted-premium);
+}
+
+.input:focus {
+  border-bottom-color: var(--accent);
+}
+
+.fieldError {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #e57373;
+}
+
+.button {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg-premium);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.forgotLink {
+  display: block;
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 10px;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-muted-premium);
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.forgotLink:hover {
+  color: var(--text-premium);
+}
+
+.appCta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 40px;
+  padding-top: 24px;
+}
+
+.appLink {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted-premium);
+  opacity: 0.7;
+}
+
+.appQr {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid var(--border-premium);
+  font-size: 8px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--text-muted-premium);
+}
+
+.poweredBy {
+  font-size: 9px;
+  color: var(--text-muted-premium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

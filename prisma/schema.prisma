@@ -1,0 +1,3741 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Plan {
+  id                     String         @id @default(cuid())
+  nome                   String
+  preco                  Decimal        @db.Decimal(10, 2)
+  precoPromocional       Decimal?       @db.Decimal(10, 2)
+  precoPromocionalInicio DateTime?
+  precoPromocionalFim    DateTime?
+  descricao              String
+  nicho                  Nicho?
+  maxUnidades            Int            @default(1)
+  temDominioCustom       Boolean        @default(false)
+  temCrmWhatsapp         Boolean        @default(false)
+  destaque               Boolean        @default(false)
+  features               String         @default("")
+  ativo                  Boolean        @default(true)
+  createdAt              DateTime       @default(now())
+  oculto                 Boolean        @default(false)
+  paletasLiberadas       String[]       @default([])
+  temasLiberados         String[]       @default([])
+  /// Quando não-nulo, limita quantas subscriptions ATIVAS o plano aceita.
+  maxVagas               Int?
+  tipo                   PlanType       @default(NORMAL)
+  /// Número do lote do Fundador (1, 2, 3...). Só faz sentido com tipo = FUNDADOR.
+  lote                   Int?
+  /// Conta com este plano pago e ativo usa os chefes da Central.
+  liberaChefes           Boolean        @default(true) @map("libera_chefes")
+  /// Teto do custo dos chefes do painel (chave da Poeira Tecnologia) por mês, em US$. null = sem limite.
+  limiteUsoChefesUsd     Decimal?       @map("limite_uso_chefes_usd") @db.Decimal(10, 2)
+  subscriptions          Subscription[]
+  downgradesAgendados    Subscription[] @relation("DowngradeAgendado")
+  upgradesPendentes      Subscription[] @relation("UpgradePendente")
+
+  @@map("plans")
+}
+
+model Account {
+  id                              String                  @id @default(cuid())
+  nome                            String
+  email                           String                  @unique
+  senha                           String
+  plano                           String?
+  nicho                           Nicho                   @default(BARBEARIA)
+  /// NICHO = negócio local; CLIENTE = compra avulsa; AFILIADO = indicador.
+  accountType                     String                  @default("NICHO")
+  status                          AccountStatus           @default(TRIAL)
+  trialExpiraEm                   DateTime?
+  mpCustomerId                    String?
+  createdAt                       DateTime                @default(now())
+  afiliadoIndicadorId             String?
+  cupomUsado                      String?
+  descontoAplicado                Decimal?                @db.Decimal(5, 2)
+  cpf                             String?
+  telefone                        String?
+  cep                             String?
+  logradouro                      String?
+  numero                          String?
+  complemento                     String?
+  bairro                          String?
+  cidade                          String?
+  estado                          String?
+  tipoJuridico                    String?
+  cnpj                            String?
+  cpfProprietario                 String?
+  nomeProprietario                String?
+  regimeTributario                String?
+  limiteAnualMEI                  Decimal?                @db.Decimal(10, 2)
+  dominioCustom                   String?                 @unique
+  mpCardId                        String?
+  /// Mês calendário (America/Sao_Paulo, YYYY-MM) da franquia de acesso provisório.
+  acessoProvisorioFranquiaMes     String?
+  /// Tentativas de provisório (cartão) já abertas no mês `acessoProvisorioFranquiaMes`.
+  acessoProvisorioTentativasNoMes Int                     @default(0)
+  /// Momento da 1ª ativação acreditada (null → timestamp no trigger).
+  boasVindasVistaEm               DateTime?
+  /// Overlay liberado na 1ª ativação; a UI consome (false) ao exibir.
+  mostrarBoasVindas               Boolean                 @default(false)
+  /// Momento em que o titular aceitou Termos de Uso e Política de Privacidade.
+  aceitouTermosEm                 DateTime?
+  /// Versão dos Termos de Uso aceita (ex.: "1.0").
+  versaoTermosAceita              String?
+  /// Oferta do Plano Fundador (vinda do diagnóstico): vale até `fundadorExpiraEm`.
+  elegivelFundador                Boolean                 @default(false)
+  /// Dono pediu pra não receber os e-mails de acompanhamento do teste.
+  emailsTrialDesativadosEm        DateTime?
+  trialEmails                     TrialEmailEnviado[]
+  /// Fim do trial + 24h de carência. Depois disso, preço normal.
+  fundadorExpiraEm                DateTime?
+  /// Lote do Fundador (Plan tipo FUNDADOR) em que a conta entrou.
+  fundadorPlanoId                 String?
+  /// De onde veio o cadastro ("home", "diagnostico"); nulo = cadastro comum.
+  origemCadastro                  String?
+  /// Origem do 1º clique (cookie plataforma_origem): utm_*, referrer e ids de clique.
+  origemUtmSource                 String?
+  origemUtmMedium                 String?
+  origemUtmCampaign               String?
+  origemReferrer                  String?
+  gclid                           String?
+  ttclid                          String?
+  /// IP do titular no momento do aceite dos termos.
+  ipAceite                        String?
+  /// "Encerrar acesso" ao painel de Ferramentas (não apaga compras — só oculta o painel/switcher).
+  ferramentasPainelOculto         Boolean                 @default(false)
+  /// "Encerrar acesso" ao painel de Serviços (não apaga contratos — só oculta o painel/switcher).
+  servicosPainelOculto            Boolean                 @default(false)
+  /// Painel de Ferramentas ativado pelo dono (nulo = mostra o convite "Ativar").
+  ferramentasPainelAtivadoEm      DateTime?
+  /// Painel de Serviços ativado pelo dono (nulo = mostra o convite "Ativar").
+  servicosPainelAtivadoEm         DateTime?
+  /// Soft delete self-serve: proxy/login ignoram a conta; grace period para recuperação.
+  excluida                        Boolean                 @default(false)
+  excluidaEm                      DateTime?
+  /// Desativação temporária: dados preservados; login reativa.
+  desativada                      Boolean                 @default(false)
+  desativadaEm                    DateTime?
+  /// Contato frio: página de demonstração montada pelo admin antes de o dono
+  /// virar cliente. Fora de cobrança, métricas, e-mails e do Google.
+  isDemo                          Boolean                 @default(false)
+  demoCriadaEm                    DateTime?
+  /// Depois disso a página da demo mostra "Página indisponível".
+  demoExpiraEm                    DateTime?
+  /// Demo entregue ao dono (vira conta normal em trial).
+  convertidaEm                    DateTime?
+  /// Negócio da prospecção de onde a demo do contato frio saiu.
+  leadId                          String?
+  lead                            LeadContato?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  accountPacotes                  AccountPacote[]
+  afiliadoIndicador               Afiliado?               @relation("AfiliadoIndicacoes", fields: [afiliadoIndicadorId], references: [id])
+  agendamentos                    Agendamento[]
+  avaliacoes                      Avaliacao[]
+  chamados                        Chamado[]
+  clientesBarbearia               Cliente[]
+  comissoes                       Comissao[]
+  contasRecorrentes               ContaRecorrente[]
+  buscasSemResultado              BuscaSemResultado[]
+  horarioConfigs                  HorarioConfig[]
+  horariosFuncionamento           HorarioFuncionamento[]
+  metasFinanceiras                MetaFinanceira[]
+  movimentacoesEstoque            MovimentacaoEstoque[]
+  movimentosFinanceiros           MovimentoFinanceiro[]
+  planoAssinaturas                PlanoAssinatura[]
+  planos                          Plano[]
+  produtosCategorias              ProdutoCategoria[]
+  produtos                        Produto[]
+  profissionais                   Profissional[]
+  reservasProduto                 ReservaProduto[]
+  servicos                        Servico[]
+  subdominios                     Subdominio[]
+  subscriptions                   Subscription[]
+  assinaturaEventos               AssinaturaEvento[]
+  tenantSiteConfigs               TenantSiteConfig[]
+  unidades                        Unidade[]
+  users                           User[]
+  vendasProduto                   VendaProduto[]
+  financialProcessClaims          FinancialProcessClaim[]
+  faqsNegocio                     FaqNegocio[]
+  comprasFerramenta               CompraFerramenta[]
+  avaliacoesFerramenta            AvaliacaoFerramenta[]
+  contratosServico                ContratoServico[]
+  pedidosServico                  LeadServico[]
+  notasFiscais                    NotaFiscal[]
+  dominiosCustom                  DominioCustom[]
+  cortesias                       Cortesia[]
+  anamneseTemplates               AnamneseTemplate[]
+  termoTemplates                  TermoTemplate[]
+  portfolioItens                  PortfolioItem[]
+  fichaNegocio                    FichaNegocio?
+  execucoesSkill                  ExecucaoSkill[]
+  chavesIa                        ChaveIa[]
+  chavesConta                     ChaveConta[]
+  modelosChefe                    ModeloChefe[]
+  entregasChefe                   EntregaChefe[]
+  contasConectadas                ContaConectada[]
+  /// Como a indicação de afiliado chegou (sub, UTMs, página); 1:1 com afiliadoIndicadorId.
+  indicacaoAfiliado               AfiliadoIndicacao?
+
+  @@index([afiliadoIndicadorId])
+  @@index([excluida])
+  @@index([desativada])
+  @@index([isDemo])
+  @@index([leadId])
+  @@map("accounts")
+}
+
+model Unidade {
+  id                     String                 @id @default(cuid())
+  accountId              String
+  nome                   String
+  nicho                  Nicho                  @default(BARBEARIA)
+  /// Preenchido quando nicho != BARBEARIA (ex.: BANHO_TOSA). Flexível entre nichos.
+  subSegmento            String?
+  latitude               Float?
+  longitude              Float?
+  endereco               String?
+  cidade                 String?
+  estado                 String?
+  ativa                  Boolean                @default(true)
+  /// Extra criada no provisório além do plano de volta — suspensa até confirmar pagamento.
+  congeladaPorPagamento  Boolean                @default(false)
+  principal              Boolean                @default(false)
+  agendaIniciada         Boolean                @default(false)
+  atendimentosIniciado   Boolean                @default(false)
+  financeiroDesbloqueado Boolean                @default(false)
+  /// Tour guiado de primeira vez no painel da unidade (concluído ou pulado).
+  tourPainelVistoEm      DateTime?
+  /// Dica "esse é o seu site" dispensada pelo dono na página pública.
+  dicaSitePublicoVistaEm DateTime?
+  /// Respostas do diagnóstico da landing de barbearia (card de projeção no painel).
+  diagnosticoRespostas   Json?
+  /// Como a barbearia atende (pergunta de primeira vez). null = ainda não escolheu.
+  modoOperacao           ModoOperacao?
+  /// Fim das telas de primeira entrada (nome, endereço, boas-vindas). Nulo = mostrar.
+  primeiraEntradaEm      DateTime?
+  /// Módulos opcionais visíveis na sidebar. Só vale quando modoOperacao != null;
+  /// desligar esconde o módulo, nunca apaga dados.
+  modulosAtivos          String[]               @default([])
+  /// Hotel: pets por noite. Creche: pets por dia (só pet shop com hospedagem).
+  vagasHospedagem        Int                    @default(10)
+  vagasCreche            Int                    @default(10)
+  /// Missões do dashboard que o dono pulou (×). Array JSON de ids.
+  missoesPuladas         Json                   @default("[]")
+  /// "Seu negócio está X% pronto": o dono copiou o link do site (item feito).
+  linkCompartilhadoEm    DateTime?
+  /// Horário de funcionamento confirmado no checklist ("Sim, é isso").
+  horarioConfirmadoEm    DateTime?
+  /// Preços dos serviços confirmados no checklist.
+  precosConfirmadosEm    DateTime?
+  tipoJuridico           String?
+  regimeTributario       String?
+  cnpj                   String?
+  cpf                    String?
+  cpfProprietario        String?
+  nomeProprietario       String?
+  createdAt              DateTime               @default(now())
+  subdominioId           String?
+  agendamentos           Agendamento[]
+  avaliacoes             Avaliacao[]
+  clientes               Cliente[]
+  contasRecorrentes      ContaRecorrente[]
+  horarioConfigs         HorarioConfig?
+  horariosFuncionamento  HorarioFuncionamento[]
+  metasFinanceiras       MetaFinanceira[]
+  metasCaixinha          MetaCaixinha[]
+  movimentosFinanceiros  MovimentoFinanceiro[]
+  parametrosFiscais      ParametroFiscal[]
+  planoAssinaturas       PlanoAssinatura[]
+  planos                 Plano[]
+  produtoCategorias      ProdutoCategoria[]
+  produtos               Produto[]
+  profissionais          Profissional[]
+  servicos               Servico[]
+  tenantSiteConfigs      TenantSiteConfig?
+  conversasWa            ConversaWa[]
+  conversaIa             ConversaIaUnidade?
+  faqsNegocio            FaqNegocio[]
+  dominiosVinculados     DominioUnidade[]
+  pets                   Pet[]
+  pacotesSessoes         PacoteSessoes[]
+  anamneseRespostas      AnamneseResposta[]
+  termoAceites           TermoAceite[]
+  portfolioItens         PortfolioItem[]
+  account                Account                @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  subdominio             Subdominio?            @relation(fields: [subdominioId], references: [id], onDelete: Restrict)
+
+  @@index([accountId])
+  @@index([nicho])
+  @@index([subdominioId])
+  @@map("unidades")
+}
+
+model DominioCustom {
+  id                   String             @id @default(cuid())
+  accountId            String
+  account              Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  dominio              String             @unique
+  cloudflareHostnameId String?
+  dominioStatus        DominioStatus      @default(PENDENTE)
+  dominioErroMsg       String?
+  origem               DominioOrigem      @default(PLANO)
+  criadoEm             DateTime           @default(now())
+  conectadoEm          DateTime?
+  dnsVerificadoEm      DateTime?
+  dnsResultado         String?            @db.Text
+  forcadoAtivoEm       DateTime?
+  forcadoAtivoPor      String?
+  unidades             DominioUnidade[]
+  statusLogs           DominioStatusLog[]
+
+  @@index([accountId])
+  @@index([dominioStatus])
+  @@map("dominios_custom")
+}
+
+model DominioStatusLog {
+  id              String         @id @default(cuid())
+  dominioCustomId String
+  dominioCustom   DominioCustom  @relation(fields: [dominioCustomId], references: [id], onDelete: Cascade)
+  de              DominioStatus?
+  para            DominioStatus
+  origem          String
+  mensagem        String?
+  criadoEm        DateTime       @default(now())
+
+  @@index([dominioCustomId, criadoEm])
+  @@map("dominio_status_logs")
+}
+
+model DominioUnidade {
+  id              String        @id @default(cuid())
+  dominioCustomId String
+  dominioCustom   DominioCustom @relation(fields: [dominioCustomId], references: [id], onDelete: Cascade)
+  unidadeId       String
+  unidade         Unidade       @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  vinculadoEm     DateTime      @default(now())
+
+  @@unique([dominioCustomId, unidadeId])
+  @@index([unidadeId])
+  @@map("dominio_unidades")
+}
+
+/// Perguntas frequentes exibidas na landing page pública do negócio.
+model FaqNegocio {
+  id        String   @id @default(cuid())
+  accountId String
+  unidadeId String?
+  pergunta  String
+  resposta  String   @db.Text
+  ordem     Int      @default(0)
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now())
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade   Unidade? @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@map("faqs_negocio")
+}
+
+model ParametroFiscal {
+  id        String   @id @default(cuid())
+  unidadeId String
+  ano       Int
+  valores   Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  unidade   Unidade  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@unique([unidadeId, ano])
+  @@index([unidadeId])
+  @@map("parametros_fiscais")
+}
+
+model TenantSiteConfig {
+  unidadeId                 String    @id
+  accountId                 String
+  sobre                     String?
+  fraseManifesto            String?
+  fotoCapa                  String?
+  fotosHero                 String[]  @default([])
+  /// Fotos escolhidas pelo tenant para a galeria "Nosso trabalho" da one-page.
+  /// Vazio = usa as fotos do hero (nunca a galeria inteira do segmento).
+  galeriaFotosPublicas      String[]  @default([])
+  efeitoTransicao           String    @default("fade")
+  tempoTransicaoSegundos    Int       @default(5)
+  efeitoFotoViva            String    @default("kenburns-classico")
+  efeitoFotoVivaAtivo       Boolean   @default(true)
+  logo                      String?
+  endereco                  String?
+  cep                       String?
+  logradouro                String?
+  numero                    String?
+  complemento               String?
+  bairro                    String?
+  cidade                    String?
+  estado                    String?
+  latitude                  Float?
+  longitude                 Float?
+  enderecoFormatado         String?
+  telefone                  String?
+  whatsappConfirmarTemplate String?
+  whatsappCancelarTemplate  String?
+  whatsappRemarcarTemplate  String?
+  whatsappConectado         Boolean   @default(false)
+  whatsappNumero            String?
+  whatsappConectadoEm       DateTime?
+  /// Mensagens automáticas: só saem se o negócio ligar.
+  lembreteLigado            Boolean   @default(false)
+  lembreteTexto             String?
+  avaliacaoLigada           Boolean   @default(false)
+  avaliacaoTexto            String?
+  /// Chave Pix do negócio, para o pedido de clube pelo WhatsApp.
+  pixChave                  String?
+  pixNome                   String?
+  temaSlug                  String    @default("classico")
+  paletaSlug                String    @default("dourado")
+  /// Cor de destaque customizada do storefront (hex). Sobrescreve --store-accent.
+  corAccent                 String?
+  /// Tema Clássico: troca base ↔ faixa (fundo claro).
+  baseClara                 Boolean   @default(false)
+  /// Tema premium usado no provisório e fora do plano de volta — preservado até confirmar.
+  temaCongeladoSlug         String?
+  /// Paleta premium usada no provisório e fora do plano de volta — preservada até confirmar.
+  paletaCongeladaSlug       String?
+  instagram                 String?
+  facebook                  String?
+  tiktok                    String?
+  youtube                   String?
+  siteUrl                   String?
+  mostrarProfissionais      Boolean   @default(true)
+  mostrarServicos           Boolean   @default(true)
+  mostrarAvaliacoes         Boolean   @default(true)
+  mostrarEndereco           Boolean   @default(true)
+  mostrarTelefone           Boolean   @default(true)
+  mostrarWhatsapp           Boolean   @default(true)
+  mostrarRedesSociais       Boolean   @default(true)
+  mostrarProdutos           Boolean   @default(true)
+  mostrarPlanos             Boolean   @default(true)
+  updatedAt                 DateTime  @updatedAt
+  account                   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade                   Unidade   @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("tenant_site_config")
+}
+
+model GaleriaNicho {
+  id        String   @id @default(cuid())
+  segmento  Nicho
+  url       String
+  ordem     Int      @default(0)
+  ativa     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([segmento, url])
+  @@index([segmento])
+  @@map("galeria_nicho")
+}
+
+model HomeSecaoImagem {
+  id        String   @id @default(cuid())
+  secao     String
+  url       String
+  ordem     Int      @default(0)
+  ativa     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([secao, ativa, ordem])
+  @@map("home_secao_imagens")
+}
+
+model HorarioConfig {
+  unidadeId                  String  @id
+  accountId                  String
+  intervaloEntreAtendimentos Int     @default(0)
+  antecedenciaMinimaHoras    Int     @default(0)
+  limiteMaximoDias           Int     @default(60)
+  toleranciaAtrasoMinutos    Int     @default(0)
+  duracaoMaximaMinutos       Int     @default(120)
+  horarioAlmocoInicio        String?
+  horarioAlmocoFim           String?
+  horarioAlmocoAtivo         Boolean @default(false)
+  /// Intervalo sugerido entre banhos (15, 30 ou 45). Usado só no nicho PETSHOP.
+  intervaloRetornoDias       Int     @default(30)
+  account                    Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade                    Unidade @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("horario_config")
+}
+
+model HorarioFuncionamento {
+  id         String    @id @default(cuid())
+  accountId  String
+  unidadeId  String?
+  diaSemana  DiaSemana
+  horaInicio DateTime  @db.Time(0)
+  horaFim    DateTime  @db.Time(0)
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade    Unidade?  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("horarios_funcionamento")
+}
+
+model Subscription {
+  id                         String             @id @default(cuid())
+  accountId                  String
+  planId                     String
+  precoPagoNoMomento         Decimal            @db.Decimal(10, 2)
+  status                     SubscriptionStatus @default(ATIVA)
+  criadaEm                   DateTime           @default(now())
+  mpPreferenceId             String?
+  /// Legado: ponteiro da tentativa vigente. Não remover nesta migration.
+  mpPaymentId                String?
+  mpStatus                   String?
+  renovaEm                   DateTime?
+  canceladaEm                DateTime?
+  metodoPagamento            MetodoPagamento?
+  mpPreapprovalId            String?
+  proximaCobranca            DateTime?
+  mpCardBrand                String?
+  mpCardLastFour             String?
+  /// Legado: chave da 1ª tentativa. Novas tentativas usam PaymentAttempt.
+  mpIdempotencyKey           String?
+  /// Início da janela de acesso provisório nesta tentativa (PreApproval authorized).
+  acessoProvisorioIniciadoEm DateTime?
+  /// Fim da janela provisória. Null = sem provisório / encerrado.
+  /// Duração fixa 2h; abertura consome 1 tentativa da franquia mensal da conta.
+  acessoProvisorioAte        DateTime?
+  /// Downgrade agendado: aplica na renovação (planId muda, valor PA já atualizado).
+  proximoPlanoId             String?
+  /// Upgrade aguardando pagamento da diferença proporcional.
+  upgradeParaPlanoId         String?
+  /// Última vez que o reconcile PreApproval↔Subscription rodou nesta row.
+  /// Usado para throttle do reconcile on-demand (SSR / status) e do worker.
+  ultimaReconciliacaoEm      DateTime?
+  /// Troca de método agendada para a próxima renovação (CARTAO↔PIX).
+  /// Null = sem troca pendente. Efetivada pelo worker na renovação.
+  trocaMetodoAgendadaPara    MetodoPagamento?
+  /// Campanha vigente no ato do checkout (origem = campanha). Sem FK pra não alterar schema Campanha.
+  campanhaId                 String?            @map("campanha_id")
+  /// Fim do período de cortesia (próxima cobrança não pode ser anterior a esta data).
+  cortesiaAte                DateTime?
+  account                    Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  plan                       Plan               @relation(fields: [planId], references: [id])
+  proximoPlano               Plan?              @relation("DowngradeAgendado", fields: [proximoPlanoId], references: [id])
+  upgradeParaPlano           Plan?              @relation("UpgradePendente", fields: [upgradeParaPlanoId], references: [id])
+  paymentAttempts            PaymentAttempt[]
+  assinaturaEventos          AssinaturaEvento[]
+  cortesias                  Cortesia[]
+
+  @@unique([mpIdempotencyKey])
+  @@index([accountId])
+  @@index([planId])
+  @@index([mpPreapprovalId])
+  @@index([proximoPlanoId])
+  @@index([upgradeParaPlanoId])
+  @@index([campanhaId])
+  @@index([cortesiaAte])
+  @@map("subscriptions")
+}
+
+/// Tipo de cortesia — determina onde a isenção é aplicada.
+/// PLANO: adia proximaCobranca da Subscription (mensalidade Poeira Tecnologia).
+/// PACOTE: cria AccountPacote MANUAL sem cobrança.
+/// FERRAMENTA: cria CompraFerramenta com valor 0 (acesso vitalício).
+/// SERVICO: cria ContratoServico com valor 0.
+enum TipoCortesia {
+  PLANO
+  PACOTE
+  FERRAMENTA
+  SERVICO
+}
+
+/// Cortesia concedida pelo Admin (auditoria append-only).
+/// Nunca gera receita: campos monetários das entidades vinculadas são zerados.
+model Cortesia {
+  id                      String        @id @default(cuid())
+  tipo                    TipoCortesia  @default(PLANO)
+  /// Conta beneficiada. Nulo apenas em registros legados (backfill roda na migration).
+  accountId               String?
+  /// Assinatura Poeira Tecnologia alvo — obrigatório quando tipo = PLANO.
+  subscriptionId          String?
+  meses                   Int
+  motivo                  String?
+  aplicadoPor             String
+  criadoEm                DateTime      @default(now())
+  /// Snapshot: id do Plan/Pacote/Ferramenta/ServicoPlataforma (não é FK para preservar histórico).
+  itemId                  String?
+  /// Snapshot: nome do item no ato da cortesia (para exibição no histórico).
+  itemNome                String?
+  /// Valor cheio que seria cobrado sem a cortesia (para auditoria/relatórios).
+  valorIsentado           Decimal?      @db.Decimal(10, 2)
+  proximaCobrancaAnterior DateTime?
+  proximaCobrancaNova     DateTime?
+  preapprovalPausado      Boolean       @default(false)
+  preapprovalRetomadoEm   DateTime?
+  subscription            Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  account                 Account?      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, criadoEm])
+  @@index([accountId, criadoEm])
+  @@index([tipo, criadoEm])
+  @@index([aplicadoPor])
+  @@map("cortesias")
+}
+
+/**
+ * Cada operação de pagamento enviada ao Mercado Pago.
+ * Subscription permanece estável; tentativas Pix expiradas geram nova linha.
+ * Índice parcial único: no máximo UMA tentativa PENDENTE Pix por subscription
+ * (ver migration SQL — mesmo padrão do claim financeiro).
+ */
+model PaymentAttempt {
+  id               String               @id @default(cuid())
+  subscriptionId   String
+  metodoPagamento  MetodoPagamento
+  mpPaymentId      String?
+  mpIdempotencyKey String               @unique
+  status           PaymentAttemptStatus @default(PENDENTE)
+  motivo           PaymentAttemptMotivo @default(ASSINATURA)
+  mpStatus         String?
+  mpStatusDetail   String?
+  valor            Decimal              @db.Decimal(10, 2)
+  /// Metadados opcionais (ex.: nomes de plano no upgrade).
+  dadosEmJson      Json?
+  expiraEm         DateTime?
+  pixQrCode        String?
+  pixQrCodeBase64  String?
+  pixTicketUrl     String?
+  criadaEm         DateTime             @default(now())
+  atualizadaEm     DateTime             @updatedAt
+  subscription     Subscription         @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, status])
+  @@index([mpPaymentId])
+  @@index([motivo, status])
+  @@map("payment_attempts")
+}
+
+/**
+ * Eventos de ciclo de vida da assinatura sem cobrança (append-only).
+ * Ex.: downgrade agendado / cancelado.
+ */
+model AssinaturaEvento {
+  id             String               @id @default(cuid())
+  subscriptionId String
+  accountId      String
+  tipo           AssinaturaEventoTipo
+  criadaEm       DateTime             @default(now())
+  dadosEmJson    Json                 @default("{}")
+  subscription   Subscription         @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  account        Account              @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, criadaEm])
+  @@index([subscriptionId])
+  @@map("assinatura_eventos")
+}
+
+/**
+ * Trava durável: no máximo UM processo financeiro ABERTO por conta.
+ * Índice parcial único em migration SQL (accountId WHERE status = ABERTO).
+ * Não manter transação Prisma aberta durante chamadas HTTP ao MP.
+ */
+model FinancialProcessClaim {
+  id              String                 @id @default(cuid())
+  accountId       String
+  tipo            FinancialProcessTipo
+  status          FinancialProcessStatus @default(ABERTO)
+  operationKey    String
+  iniciadoEm      DateTime               @default(now())
+  encerradoEm     DateTime?
+  subscriptionId  String?
+  mpPreferenceId  String?
+  mpPaymentId     String?
+  mpPreapprovalId String?
+  account         Account                @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([operationKey])
+  @@index([accountId, status])
+  @@map("financial_process_claims")
+}
+
+/**
+ * Evento de webhook Mercado Pago — durável e idempotente.
+ * Persistido ANTES do processamento financeiro.
+ * chaveEvento única impede reexecução do mesmo evento.
+ */
+model WebhookEventoMp {
+  id           String              @id @default(cuid())
+  /// Chave única do evento/recurso (notif id ou type:resourceId:action).
+  chaveEvento  String              @unique
+  tipo         String
+  resourceId   String
+  payload      Json
+  status       WebhookEventoStatus @default(RECEBIDO)
+  tentativas   Int                 @default(0)
+  erro         String?
+  recebidoEm   DateTime            @default(now())
+  processadoEm DateTime?
+  atualizadoEm DateTime            @updatedAt
+
+  @@index([status])
+  @@index([tipo, resourceId])
+  @@index([resourceId])
+  @@map("webhook_eventos_mp")
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  accountId          String?
+  nome               String
+  sobrenome          String?
+  email              String              @unique
+  senha              String
+  fotoPerfil         String?
+  telefone           String?
+  ultimoLogin        DateTime?
+  /// Último carregamento do painel do tenant (gravado no máximo a cada 10 min).
+  ultimoAcessoEm     DateTime?
+  notificacoesEmail  Boolean             @default(true)
+  temaEscuro         Boolean             @default(false)
+  temaPanel          String              @default("claro")
+  /// Passo a passo dos painéis já vistos (concluídos ou pulados).
+  toursVistos        String[]            @default([])
+  role               UserRole            @default(CLIENT_ADMIN)
+  /// Soft delete do usuário (afiliado sem Account, ou espelho da Account.excluida).
+  excluido           Boolean             @default(false)
+  excluidoEm         DateTime?
+  /// Desativação temporária do usuário; login reativa.
+  desativado         Boolean             @default(false)
+  desativadoEm       DateTime?
+  /// Senha temporária (conta do contato frio): troca no primeiro login.
+  mustChangePassword Boolean             @default(false)
+  resetToken         String?             @unique
+  resetTokenExpiry   DateTime?
+  createdAt          DateTime            @default(now())
+  afiliado           Afiliado?
+  profissionalPlataforma ProfissionalPlataforma?
+  account            Account?            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  learningProgresso  LearningProgress[]
+  artigos            Artigo[]
+
+  @@map("users")
+}
+
+model PlatformConfig {
+  id                          String      @id @default("singleton")
+  diasTrial                   Int         @default(7)
+  taxaSaque                   Decimal     @default(2.50) @db.Decimal(10, 2)
+  valorMinimoSaque            Decimal     @default(100.00) @db.Decimal(10, 2)
+  descontoMaximoCupom         Decimal     @default(5.00) @db.Decimal(5, 2)
+  modoManutencao              Boolean     @default(false)
+  cadastrosAbertos            Boolean     @default(true)
+  cadastrosAbertosNichos      Boolean     @default(false)
+  cadastrosAbertosFerramentas Boolean     @default(false)
+  cadastrosAbertosServicos    Boolean     @default(false)
+  nichosDisponiveis           String[]    @default(["BARBEARIA", "PETSHOP", "ESTETICA"])
+  /// Admin encerrou o Fundador: nenhum lote é oferecido, em nenhum nicho.
+  fundadorEncerrado           Boolean     @default(false)
+  /// IA das conversas: PLATAFORMA (a chave abaixo atende todos), CLIENTE (cada negócio cola a sua) ou DESLIGADA.
+  iaConversasModo             String      @default("CLIENTE") @map("ia_conversas_modo")
+  iaConversasProvedor         ProvedorIA? @map("ia_conversas_provedor")
+  iaConversasChaveCifrada     String?     @map("ia_conversas_chave_cifrada") @db.Text
+  iaConversasUltimos4         String?     @map("ia_conversas_ultimos4")
+  iaConversasModelo           String?     @map("ia_conversas_modelo")
+  updatedAt                   DateTime    @updatedAt
+
+  @@map("platform_config")
+}
+
+model SiteConfig {
+  id                    String   @id @default("singleton")
+  heroLinha1            String
+  heroLinha2            String
+  heroLinha3            String
+  heroTextoApoio        String
+  heroProvaSocial       String   @default("500+ negócios ativos")
+  heroTransicaoSegundos Int      @default(7)
+  heroUsarFundosNicho   Boolean  @default(false)
+  corDestaque           String   @default("#D4A04E")
+  imagemHero            String?
+  logoTextoBranco       String?
+  logoTextoPreto        String?
+  iconeAzul             String?
+  iconeBranco           String?
+  iconePreto            String?
+  favicon               String?
+  fundoBarbearia        String?
+  fundoAcademia         String?
+  fundoPetshop          String?
+  fundoEstetica         String?
+  /// [{ rede: "instagram", usuario: "seuperfil" }] (ver lib/redes-sociais.ts)
+  redesSociais          Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("site_config")
+}
+
+model Profissional {
+  id                    String                @id @default(cuid())
+  accountId             String
+  unidadeId             String?
+  nome                  String
+  foto                  String?
+  especialidade         String
+  percentualComissao    Decimal?              @db.Decimal(5, 2)
+  ativo                 Boolean               @default(true)
+  almocoAtivo           Boolean               @default(false)
+  almocoInicio          String?
+  almocoFim             String?
+  /// true = disponibilidade usa o horário de funcionamento da unidade; vira false
+  /// quando o dono salva um horário próprio (horariosTrabalho).
+  segueHorarioUnidade   Boolean               @default(true)
+  cpf                   String?
+  cnpj                  String?
+  tipoPrestador         String?
+  agendamentos          Agendamento[]
+  bloqueiosAgenda       BloqueioAgenda[]
+  horariosTrabalho      HorarioTrabalho[]
+  movimentosFinanceiros MovimentoFinanceiro[]
+  anamneseRespostas     AnamneseResposta[]
+  termoAceites          TermoAceite[]
+  portfolioItens        PortfolioItem[]
+  account               Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade               Unidade?              @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("profissionais")
+}
+
+model HorarioTrabalho {
+  id             String       @id @default(cuid())
+  profissionalId String
+  diaSemana      DiaSemana
+  horaInicio     DateTime     @db.Time(0)
+  horaFim        DateTime     @db.Time(0)
+  profissional   Profissional @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+
+  @@index([profissionalId])
+  @@map("horarios_trabalho")
+}
+
+model BloqueioAgenda {
+  id             String         @id @default(cuid())
+  profissionalId String
+  dataInicio     DateTime
+  dataFim        DateTime
+  motivo         MotivoBloqueio
+  observacao     String?
+  profissional   Profissional   @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+
+  @@index([profissionalId])
+  @@map("bloqueios_agenda")
+}
+
+model Servico {
+  id                   String             @id @default(cuid())
+  accountId            String
+  unidadeId            String?
+  nome                 String
+  descricao            String?            @db.VarChar(150)
+  categoria            String?
+  imagemUrl            String?
+  iconeSlug            String?
+  duracaoMinutos       Int
+  /// Passeio em grupo: pets aceitos no mesmo horário (mesmo profissional). 1 = um por horário.
+  capacidadePorHorario Int                @default(1)
+  /// HOSPEDAGEM = diária por noite; CRECHE = por dia; PADRAO = horário na agenda.
+  tipo                 TipoServico        @default(PADRAO)
+  preco                Decimal            @db.Decimal(10, 2)
+  comissaoFixaPlano    Decimal?           @db.Decimal(10, 2)
+  ativo                Boolean            @default(true)
+  agendamentoItens     AgendamentoItem[]
+  agendamentos         Agendamento[]
+  planoServicos        PlanoServico[]
+  comboItens           ServicoComboItem[] @relation("ComboItens")
+  comboComponenteDe    ServicoComboItem[] @relation("ComboComponentes")
+  pacotesSessoes       PacoteSessoes[]
+  portfolioItens       PortfolioItem[]
+  account              Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade              Unidade?           @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("servicos")
+}
+
+/// Serviços incluídos em um combo formal (categoria Combo).
+model ServicoComboItem {
+  id             String  @id @default(cuid())
+  comboServicoId String
+  servicoId      String
+  comboServico   Servico @relation("ComboItens", fields: [comboServicoId], references: [id], onDelete: Cascade)
+  servico        Servico @relation("ComboComponentes", fields: [servicoId], references: [id])
+
+  @@unique([comboServicoId, servicoId])
+  @@index([comboServicoId])
+  @@index([servicoId])
+  @@map("servico_combo_itens")
+}
+
+/// Identidade global de pessoa física (cross-tenant, preparação futura).
+model PessoaGlobal {
+  id       String    @id @default(cuid())
+  cpf      String?   @unique
+  telefone String?   @unique
+  criadoEm DateTime  @default(now())
+  clientes Cliente[]
+
+  @@map("pessoas_globais")
+}
+
+/// Cliente final da barbearia (diferente do User da Poeira Tecnologia).
+model Cliente {
+  id                String             @id @default(cuid())
+  accountId         String
+  unidadeId         String?
+  nome              String
+  telefone          String
+  email             String?
+  cpf               String?
+  pessoaGlobalId    String?
+  observacoes       String?
+  endereco          String?
+  criadoPor         OrigemCadastro
+  /// Clientes de antes da migration 0071 ficam com a data dela (não é a data
+  /// real do cadastro); ver CLIENTE_CREATED_AT_CONFIAVEL_DESDE.
+  createdAt         DateTime           @default(now())
+  agendamentos      Agendamento[]
+  avaliacoes        Avaliacao[]
+  pets              Pet[]
+  pacotesSessoes    PacoteSessoes[]
+  anamneseRespostas AnamneseResposta[]
+  termoAceites      TermoAceite[]
+  portfolioItens    PortfolioItem[]
+  account           Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  pessoaGlobal      PessoaGlobal?      @relation(fields: [pessoaGlobalId], references: [id])
+  unidade           Unidade?           @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  planoAssinaturas  PlanoAssinatura[]
+
+  @@index([accountId])
+  @@index([pessoaGlobalId])
+  @@map("clientes")
+}
+
+model Pet {
+  id             String    @id @default(cuid())
+  clienteId      String
+  unidadeId      String
+  nome           String
+  raca           String?
+  /// PEQUENO, MEDIO, GRANDE, GIGANTE
+  porte          String?
+  peso           Float?
+  nascimento     DateTime?
+  /// MACHO, FEMEA
+  sexo           String?
+  /// DOCIL, AGITADO, AGRESSIVO, MEDROSO
+  temperamento   String?
+  alergias       String?
+  observacoes    String?
+  fotoUrl        String?
+  /// Próximo banho/tosa sugerido após um atendimento COMPARECEU (só PETSHOP).
+  proximoRetorno DateTime?
+  criadoEm       DateTime  @default(now())
+  atualizadoEm   DateTime  @updatedAt
+
+  cliente        Cliente         @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  unidade        Unidade         @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  vacinas        PetVacina[]
+  agendamentos   Agendamento[]
+  pacotesSessoes PacoteSessoes[]
+
+  @@index([clienteId])
+  @@index([unidadeId])
+  @@map("pets")
+}
+
+model PetVacina {
+  id            String    @id @default(cuid())
+  petId         String
+  nome          String
+  dataAplicacao DateTime
+  proximaDose   DateTime?
+  veterinario   String?
+  observacoes   String?
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId])
+  @@map("pet_vacinas")
+}
+
+/// Pacote pré-pago de sessões (banho, tosa, sessões de estética).
+/// petId é obrigatório na UI do PETSHOP; opcional para outros nichos no futuro.
+model PacoteSessoes {
+  id                  String    @id @default(cuid())
+  clienteId           String
+  petId               String?
+  servicoId           String
+  unidadeId           String
+  totalSessoes        Int
+  sessoesUsadas       Int       @default(0)
+  precoTotal          Decimal   @db.Decimal(10, 2)
+  validade            DateTime?
+  /// Se true, validade vencida não impede usar sessões restantes.
+  permiteUsarExpirado Boolean   @default(false)
+  /// ATIVO, EXPIRADO, CANCELADO, CONCLUIDO
+  status              String    @default("ATIVO")
+  criadoEm            DateTime  @default(now())
+
+  cliente Cliente           @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  pet     Pet?              @relation(fields: [petId], references: [id], onDelete: SetNull)
+  servico Servico           @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+  unidade Unidade           @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  itens   AgendamentoItem[]
+
+  @@index([clienteId])
+  @@index([unidadeId])
+  @@index([servicoId])
+  @@index([petId])
+  @@map("pacotes_sessoes")
+}
+
+model AnamneseTemplate {
+  id           String   @id @default(cuid())
+  accountId    String
+  nicho        Nicho
+  subSegmento  String?
+  nome         String
+  perguntas    Json
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  account   Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  respostas AnamneseResposta[]
+
+  @@index([accountId])
+  @@map("anamnese_templates")
+}
+
+model AnamneseResposta {
+  id             String   @id @default(cuid())
+  templateId     String
+  clienteId      String
+  unidadeId      String
+  profissionalId String?
+  respostas      Json
+  observacoes    String?
+  preenchidoEm   DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+
+  template     AnamneseTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  cliente      Cliente          @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  unidade      Unidade          @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  profissional Profissional?    @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
+
+  @@index([clienteId])
+  @@index([unidadeId])
+  @@index([templateId])
+  @@map("anamnese_respostas")
+}
+
+model TermoTemplate {
+  id           String   @id @default(cuid())
+  accountId    String
+  nicho        Nicho
+  subSegmento  String?
+  titulo       String
+  conteudo     String   @db.Text
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  account Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  aceites TermoAceite[]
+
+  @@index([accountId])
+  @@map("termo_templates")
+}
+
+model TermoAceite {
+  id               String   @id @default(cuid())
+  termoId          String
+  clienteId        String
+  unidadeId        String
+  profissionalId   String?
+  aceito           Boolean  @default(true)
+  ipCliente        String?
+  assinaturaBase64 String?  @db.Text
+  aceitoEm         DateTime @default(now())
+
+  termo        TermoTemplate @relation(fields: [termoId], references: [id], onDelete: Restrict)
+  cliente      Cliente       @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  unidade      Unidade       @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  profissional Profissional? @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
+
+  @@index([clienteId])
+  @@index([unidadeId])
+  @@index([termoId])
+  @@map("termo_aceites")
+}
+
+/// Registro interno e vitrine pública de trabalhos (nicho ESTETICA).
+model PortfolioItem {
+  id             String   @id @default(cuid())
+  accountId      String
+  unidadeId      String
+  profissionalId String?
+  clienteId      String?
+  atendimentoId  String?
+  titulo         String?
+  descricao      String?
+  servicoId      String?
+  fotoAntes      String?
+  fotoDepois     String
+  publicoOnePage Boolean  @default(false)
+  destaque       Boolean  @default(false)
+  ordem          Int      @default(0)
+  criadoEm       DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade      Unidade       @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  profissional Profissional? @relation(fields: [profissionalId], references: [id], onDelete: SetNull)
+  cliente      Cliente?      @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  atendimento  Agendamento?  @relation(fields: [atendimentoId], references: [id], onDelete: SetNull)
+  servico      Servico?      @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@index([clienteId])
+  @@index([publicoOnePage])
+  @@map("portfolio_itens")
+}
+
+/// Regra de negócio (lógica de aplicação, não trigger de banco):
+/// quando status muda para COMPARECEU, gerar automaticamente um MovimentoFinanceiro
+/// do tipo RECEITA com origem AGENDAMENTO. FALTOU e CANCELADO não geram receita.
+model Agendamento {
+  id                         String                @id @default(cuid())
+  accountId                  String
+  unidadeId                  String?
+  petId                      String?
+  clienteId                  String
+  profissionalId             String
+  servicoId                  String?
+  duracaoTotalMinutos        Int?
+  valorTotal                 Decimal?              @db.Decimal(10, 2)
+  dataHoraInicio             DateTime
+  dataHoraFim                DateTime
+  status                     StatusAgendamento     @default(AGUARDANDO)
+  precoCobrado               Decimal               @db.Decimal(10, 2)
+  origemCriacao              OrigemCadastro
+  tipoEntrada                String                @default("AGENDADO")
+  chamadoEm                  DateTime?
+  atendidoEm                 DateTime?
+  /// Hospedagem: saída do hóspede (o check-in é o COMPARECEU).
+  checkoutEm                 DateTime?
+  criadoEm                   DateTime?             @default(now())
+  /// Horário para o qual o lembrete já saiu. Remarcou, muda, e o lembrete sai de novo.
+  lembretePara               DateTime?
+  pedidoAvaliacaoEm          DateTime?
+  comissaoLancada            Boolean               @default(false)
+  comissaoValor              Decimal?              @db.Decimal(10, 2)
+  percentualComissaoAplicado Decimal?              @db.Decimal(5, 2)
+  enderecoBusca              String?
+  instrucoesEspeciais        String?
+  observacaoPet              String?
+  itens                      AgendamentoItem[]
+  account                    Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  cliente                    Cliente               @relation(fields: [clienteId], references: [id])
+  profissional               Profissional          @relation(fields: [profissionalId], references: [id])
+  servico                    Servico?              @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+  unidade                    Unidade?              @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  pet                        Pet?                  @relation(fields: [petId], references: [id], onDelete: SetNull)
+  movimentosFinanceiros      MovimentoFinanceiro[]
+  planoUsos                  PlanoUso[]
+  vendasProduto              VendaProduto[]
+  portfolioItens             PortfolioItem[]
+
+  @@index([accountId])
+  @@index([clienteId])
+  @@index([profissionalId])
+  @@index([servicoId])
+  @@index([dataHoraInicio])
+  @@index([petId])
+  @@map("agendamentos")
+}
+
+model AgendamentoItem {
+  id                String           @id @default(cuid())
+  agendamentoId     String
+  servicoId         String
+  valor             Decimal          @db.Decimal(10, 2)
+  duracaoMinutos    Int
+  cobertoPlano      Boolean          @default(false)
+  planoAssinaturaId String?
+  cobertoPacote     Boolean          @default(false)
+  pacoteSessoesId   String?
+  criadoEm          DateTime         @default(now())
+  agendamento       Agendamento      @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  planoAssinatura   PlanoAssinatura? @relation(fields: [planoAssinaturaId], references: [id])
+  pacoteSessoes     PacoteSessoes?   @relation(fields: [pacoteSessoesId], references: [id], onDelete: SetNull)
+  servico           Servico          @relation(fields: [servicoId], references: [id])
+
+  @@index([agendamentoId])
+  @@index([servicoId])
+  @@index([pacoteSessoesId])
+  @@map("agendamento_itens")
+}
+
+model MovimentoFinanceiro {
+  id                         String                    @id @default(cuid())
+  accountId                  String
+  unidadeId                  String?
+  tipo                       TipoMovimentoFinanceiro
+  origem                     OrigemMovimentoFinanceiro
+  agendamentoId              String?
+  profissionalId             String?
+  descricao                  String
+  valor                      Decimal                   @db.Decimal(10, 2)
+  data                       DateTime
+  categoria                  String?
+  tipoReceita                String?
+  fornecedor                 String?
+  formaPagamento             String?
+  observacao                 String?
+  recorrenteId               String?
+  comissaoPeriodoInicio      DateTime?
+  comissaoPeriodoFim         DateTime?
+  numeroNF                   String?
+  cnpjFornecedor             String?
+  cpfPrestador               String?
+  dedutivel                  Boolean                   @default(false)
+  percentualComissaoAplicado Decimal?                  @db.Decimal(5, 2)
+  account                    Account                   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  agendamento                Agendamento?              @relation(fields: [agendamentoId], references: [id])
+  profissional               Profissional?             @relation(fields: [profissionalId], references: [id])
+  contaRecorrente            ContaRecorrente?          @relation(fields: [recorrenteId], references: [id])
+  unidade                    Unidade?                  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, profissionalId, comissaoPeriodoInicio, comissaoPeriodoFim])
+  @@index([accountId])
+  @@index([agendamentoId])
+  @@index([profissionalId])
+  @@index([data])
+  @@index([recorrenteId])
+  @@map("movimentos_financeiros")
+}
+
+model ContaRecorrente {
+  id               String                @id @default(cuid())
+  accountId        String
+  unidadeId        String?
+  nome             String
+  valor            Decimal               @db.Decimal(10, 2)
+  categoria        String
+  diaVencimento    Int
+  ativo            Boolean               @default(true)
+  /// Conta que muda todo mês (água, luz): o valor é o padrão; no vencimento
+  /// o Dashboard pergunta o valor de verdade antes de lançar a despesa.
+  valorVariavel    Boolean               @default(false)
+  descricao        String?
+  ultimaGeracaoMes Int?
+  ultimaGeracaoAno Int?
+  criadaEm         DateTime              @default(now())
+  atualizadaEm     DateTime              @updatedAt
+  account          Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade          Unidade?              @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  movimentos       MovimentoFinanceiro[]
+
+  @@index([accountId])
+  @@map("contas_recorrentes")
+}
+
+/// Termo que a busca do painel (Ctrl+K) não resolveu: nada achado, ou o dono
+/// abriu um resultado e voltou em menos de 5s. Alimenta a lista do /admin.
+model BuscaSemResultado {
+  id        String   @id @default(cuid())
+  negocioId String
+  termo     String
+  createdAt DateTime @default(now())
+  negocio   Account  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@index([negocioId])
+  @@index([termo])
+  @@map("buscas_sem_resultado")
+}
+
+model MetaFinanceira {
+  id           String   @id @default(cuid())
+  accountId    String
+  unidadeId    String?
+  mes          Int
+  ano          Int
+  metaReceita  Decimal? @db.Decimal(10, 2)
+  metaClientes Int?
+  criadaEm     DateTime @default(now())
+  atualizadaEm DateTime @updatedAt
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade      Unidade? @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, mes, ano])
+  @@index([accountId])
+  @@map("metas_financeiras")
+}
+
+/// Meta de investimento ("caixinha"): o que a barbearia quer comprar. O valor
+/// acumulado é a receita registrada desde a criação — calculado, não gravado.
+model MetaCaixinha {
+  id             String          @id @default(cuid())
+  unidadeId      String
+  nome           String
+  valorTotal     Decimal         @db.Decimal(10, 2)
+  ativa          Boolean         @default(true)
+  conquistadaEm  DateTime?
+  arquivadaEm    DateTime?
+  criadaEm       DateTime        @default(now())
+  /// CAIXINHA (juntar dinheiro) | FATURAMENTO (receita do mês) | CLIENTES
+  tipo           String          @default("CAIXINHA")
+  /// Caixinha: de onde sai e quanto — [{ fonte, tipo: PERCENTUAL|FIXO, valor, servicoId? }].
+  /// Vazio = meta antiga (acumulado é a receita desde a criação).
+  regras         Json            @default("[]")
+  /// Meta de clientes: NOVOS (no mês) | ASSINANTES (clube).
+  clientesTipo   String?
+  /// Modelo sugerido do nicho que originou a meta (ex.: "cadeira-nova").
+  modelo         String?
+  /// Marcos de 25/50/75/100% já avisados no Dashboard.
+  marcosAvisados Int[]           @default([])
+  separacoes     MetaSeparacao[]
+  unidade        Unidade         @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([unidadeId, ativa])
+  @@map("metas_caixinha")
+}
+
+/// "Separei": o dono separou esse dinheiro pra meta (o Poeira Tecnologia não guarda
+/// dinheiro; isto é só o registro do que ele separou).
+model MetaSeparacao {
+  id           String       @id @default(cuid())
+  metaId       String
+  valor        Decimal      @db.Decimal(10, 2)
+  semanaInicio DateTime
+  criadoEm     DateTime     @default(now())
+  meta         MetaCaixinha @relation(fields: [metaId], references: [id], onDelete: Cascade)
+
+  @@index([metaId])
+  @@map("metas_separacoes")
+}
+
+enum ModoOperacao {
+  WALKIN
+  AGENDAMENTO
+}
+
+model Avaliacao {
+  id            String          @id @default(cuid())
+  accountId     String
+  unidadeId     String?
+  clienteId     String?
+  autorNome     String
+  nota          Int
+  comentario    String
+  resposta      String?
+  visivel       Boolean         @default(true)
+  origem        OrigemAvaliacao
+  /// Avaliação deixada pelo cliente no link do atendimento.
+  agendamentoId String?         @unique
+  criadaEm      DateTime        @default(now())
+  atualizadaEm  DateTime        @updatedAt
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  cliente       Cliente?        @relation(fields: [clienteId], references: [id])
+  unidade       Unidade?        @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([clienteId])
+  @@map("avaliacoes")
+}
+
+model Afiliado {
+  id                      String              @id @default(cuid())
+  userId                  String              @unique
+  nome                    String
+  email                   String              @unique
+  telefone                String?
+  pixChave                String?
+  pixTipo                 String?
+  status                  AfiliadoStatus      @default(PENDENTE)
+  nivel                   Int                 @default(1)
+  codigoIndicacao         String              @unique
+  linkIndicacao           String?
+  totalCliquesLink        Int                 @default(0)
+  totalCadastros          Int                 @default(0)
+  totalClientesAtivos     Int                 @default(0)
+  totalClientesCancelados Int                 @default(0)
+  totalComissaoPaga       Decimal             @default(0) @db.Decimal(10, 2)
+  totalComissaoPendente   Decimal             @default(0) @db.Decimal(10, 2)
+  totalComissaoDisponivel Decimal             @default(0) @db.Decimal(10, 2)
+  descontoMaximoCupom     Decimal             @default(5) @db.Decimal(5, 2)
+  /// "Encerrar acesso" ao painel de Afiliados — não apaga cadastro/comissões, só oculta o painel/switcher.
+  painelOculto            Boolean             @default(false)
+  /// Postback (servidor → servidor): URL do afiliado, eventos (cadastro, pagamento) e chave do HMAC.
+  postbackUrl             String?             @map("postback_url")
+  postbackEventos         String[]            @default([]) @map("postback_eventos")
+  postbackSegredo         String?             @map("postback_segredo")
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  indicacoes              Account[]           @relation("AfiliadoIndicacoes")
+  leads                   AfiliadoLead[]
+  missoes                 AfiliadoMissao[]
+  user                    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comissoes               Comissao[]
+  cupons                  Cupom[]
+  saques                  Saque[]
+  indicacoesRastreadas    AfiliadoIndicacao[]
+  cliques                 AfiliadoClique[]
+  linksSalvos             AfiliadoLink[]
+  postbacks               AfiliadoPostback[]
+
+  @@index([codigoIndicacao])
+  @@map("afiliados")
+}
+
+model Cupom {
+  id           String    @id @default(cuid())
+  afiliadoId   String
+  codigo       String    @unique
+  desconto     Decimal   @db.Decimal(5, 2)
+  ativo        Boolean   @default(true)
+  validade     DateTime?
+  limiteUsos   Int?
+  totalUsos    Int       @default(0)
+  totalVendas  Int       @default(0)
+  totalReceita Decimal   @default(0) @db.Decimal(10, 2)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  afiliado     Afiliado  @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId])
+  @@index([codigo])
+  @@map("cupons")
+}
+
+model Comissao {
+  id                 String         @id @default(cuid())
+  afiliadoId         String
+  accountId          String
+  subscriptionId     String?
+  /// NICHO | FERRAMENTA | SERVICO
+  tipoOrigem         String         @default("NICHO")
+  /// subscriptionId, compraFerramentaId ou contratoServicoId
+  origemId           String?
+  valorPago          Decimal        @db.Decimal(10, 2)
+  percentualComissao Decimal        @db.Decimal(5, 2)
+  valorComissao      Decimal        @db.Decimal(10, 2)
+  status             ComissaoStatus @default(PENDENTE)
+  mesReferencia      Int
+  anoReferencia      Int
+  pagoEm             DateTime?
+  createdAt          DateTime       @default(now())
+  account            Account        @relation(fields: [accountId], references: [id])
+  afiliado           Afiliado       @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId])
+  @@index([accountId])
+  @@index([mesReferencia, anoReferencia])
+  @@index([tipoOrigem, origemId])
+  @@map("comissoes")
+}
+
+model Saque {
+  id              String      @id @default(cuid())
+  afiliadoId      String
+  valorSolicitado Decimal     @db.Decimal(10, 2)
+  taxaSaque       Decimal     @default(2.50) @db.Decimal(10, 2)
+  valorLiquido    Decimal     @db.Decimal(10, 2)
+  pixChave        String
+  pixTipo         String
+  status          SaqueStatus @default(SOLICITADO)
+  observacao      String?
+  solicitadoEm    DateTime    @default(now())
+  pagoEm          DateTime?
+  afiliado        Afiliado    @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId])
+  @@map("saques")
+}
+
+/// Rastro da indicação: de qual link/campanha a conta veio (último clique,
+/// cookie plataforma_ref de 60 dias) ou se veio pelo cupom do afiliado.
+model AfiliadoIndicacao {
+  id            String    @id @default(cuid())
+  accountId     String    @unique @map("account_id")
+  afiliadoId    String    @map("afiliado_id")
+  /// link | cupom | conta (vínculo de conta já logada)
+  origem        String    @default("link")
+  sub           String?
+  utmSource     String?   @map("utm_source")
+  utmMedium     String?   @map("utm_medium")
+  utmCampaign   String?   @map("utm_campaign")
+  utmContent    String?   @map("utm_content")
+  utmTerm       String?   @map("utm_term")
+  paginaEntrada String?   @map("pagina_entrada")
+  cliqueEm      DateTime? @map("clique_em")
+  cupom         String?
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  afiliado      Afiliado  @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId, criadoEm])
+  @@index([afiliadoId, sub])
+  @@map("afiliado_indicacoes")
+}
+
+/// Clique no link do afiliado (chegada com ?ref= válido). IP só como hash
+/// (sha256 com sal); o mesmo ipHash + afiliado + sub conta 1 vez a cada 30 min.
+model AfiliadoClique {
+  id          String   @id @default(cuid())
+  afiliadoId  String   @map("afiliado_id")
+  sub         String?
+  /// Caminho de destino (sem a query).
+  destino     String
+  utmSource   String?  @map("utm_source")
+  utmMedium   String?  @map("utm_medium")
+  utmCampaign String?  @map("utm_campaign")
+  utmContent  String?  @map("utm_content")
+  utmTerm     String?  @map("utm_term")
+  ipHash      String   @map("ip_hash")
+  userAgent   String?  @map("user_agent")
+  criadoEm    DateTime @default(now()) @map("criado_em")
+  afiliado    Afiliado @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId, criadoEm])
+  @@index([afiliadoId, ipHash, criadoEm])
+  @@map("afiliado_cliques")
+}
+
+/// Link de campanha salvo pelo afiliado (destino + sub + UTMs) para reusar.
+model AfiliadoLink {
+  id          String   @id @default(cuid())
+  afiliadoId  String   @map("afiliado_id")
+  nome        String
+  /// Caminho de destino (ex.: /sistema-para-pet-shop).
+  destino     String
+  sub         String?
+  utmSource   String?  @map("utm_source")
+  utmMedium   String?  @map("utm_medium")
+  utmCampaign String?  @map("utm_campaign")
+  utmContent  String?  @map("utm_content")
+  utmTerm     String?  @map("utm_term")
+  criadoEm    DateTime @default(now()) @map("criado_em")
+  afiliado    Afiliado @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId, criadoEm])
+  @@map("afiliado_links")
+}
+
+/// Entrega de postback ao afiliado (fila com até 3 tentativas). O painel
+/// mostra as 50 últimas; as mais antigas são apagadas.
+model AfiliadoPostback {
+  id             String    @id @default(cuid())
+  afiliadoId     String    @map("afiliado_id")
+  /// cadastro | pagamento | teste
+  evento         String
+  indicacaoId    String?   @map("indicacao_id")
+  url            String
+  corpo          String
+  /// PENDENTE | ENTREGUE | FALHOU
+  status         String    @default("PENDENTE")
+  tentativas     Int       @default(0)
+  respostaStatus Int?      @map("resposta_status")
+  erro           String?
+  proximaEm      DateTime  @default(now()) @map("proxima_em")
+  criadoEm       DateTime  @default(now()) @map("criado_em")
+  entregueEm     DateTime? @map("entregue_em")
+  afiliado       Afiliado  @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId, criadoEm])
+  @@index([status, proximaEm])
+  @@map("afiliado_postbacks")
+}
+
+model AfiliadoLead {
+  id         String   @id @default(cuid())
+  afiliadoId String
+  nome       String
+  empresa    String?
+  whatsapp   String
+  cidade     String?
+  observacao String?
+  convertido Boolean  @default(false)
+  accountId  String?
+  criadoEm   DateTime @default(now())
+  afiliado   Afiliado @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@index([afiliadoId])
+  @@map("afiliado_leads")
+}
+
+model AfiliadoMaterial {
+  id           String   @id @default(cuid())
+  titulo       String
+  descricao    String?
+  /// IMAGEM | TEXTO | LINK | ARQUIVO
+  tipo         String   @default("LINK")
+  texto        String?
+  url          String?
+  ativo        Boolean  @default(true)
+  ordem        Int      @default(0)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([ativo, ordem])
+  @@map("afiliado_materiais")
+}
+
+/// Conteúdo de aprendizado cadastrado pelo admin — global, não é por conta (tenant).
+/// Cada painel só exibe os módulos com `painel` correspondente.
+/// No painel TENANT, o conteúdo também é filtrado pelo `nicho` da unidade.
+model LearningModule {
+  id           String          @id @default(cuid())
+  painel       LearningPainel
+  nicho        Nicho           @default(BARBEARIA)
+  titulo       String
+  descricao    String?
+  ordem        Int             @default(0)
+  ativo        Boolean         @default(true)
+  criadoEm     DateTime        @default(now())
+  atualizadoEm DateTime        @updatedAt
+  videos       LearningVideo[]
+
+  @@index([painel, nicho, ativo, ordem])
+  @@map("learning_modules")
+}
+
+model LearningVideo {
+  id           String             @id @default(cuid())
+  moduloId     String
+  titulo       String
+  youtubeUrl   String
+  /// Descrição curta da aula (opcional).
+  descricao    String?
+  /// Duração em segundos (opcional).
+  duracao      Int?
+  /// Override manual da thumbnail; se vazio, deriva do YouTube.
+  thumbnailUrl String?
+  ordem        Int                @default(0)
+  ativo        Boolean            @default(true)
+  criadoEm     DateTime           @default(now())
+  atualizadoEm DateTime           @updatedAt
+  modulo       LearningModule     @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  progresso    LearningProgress[]
+
+  @@index([moduloId, ativo, ordem])
+  @@map("learning_videos")
+}
+
+model LearningProgress {
+  id           String        @id @default(cuid())
+  userId       String
+  videoId      String
+  completed    Boolean       @default(true)
+  completadoEm DateTime      @default(now())
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video        LearningVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, videoId])
+  @@map("learning_progress")
+}
+
+model AfiliadoMissao {
+  id           String     @id @default(cuid())
+  afiliadoId   String
+  missao       MissaoSlug
+  completadaEm DateTime   @default(now())
+  bonusValor   Decimal?   @db.Decimal(10, 2)
+  afiliado     Afiliado   @relation(fields: [afiliadoId], references: [id], onDelete: Cascade)
+
+  @@unique([afiliadoId, missao])
+  @@map("afiliado_missoes")
+}
+
+model NivelComissao {
+  id              String  @id @default(cuid())
+  nivel           Int     @unique
+  clientesMinimos Int
+  percentual      Decimal @db.Decimal(5, 2)
+  nome            String
+
+  @@map("niveis_comissao")
+}
+
+model ProfissionalPlataforma {
+  id                 String                    @id @default(cuid())
+  userId             String                    @unique
+  nome               String
+  email              String                    @unique
+  cargo              CargoPlataforma               @default(SUPORTE)
+  avatar             String?
+  bio                String?
+  ativo              Boolean                   @default(true)
+  /// Preferências de notificação / UI do profissional (Json livre).
+  preferencias       Json?
+  /// Localização configurada em /comercial/configuracoes — usada pelo clima do dashboard.
+  cidade             String?
+  estado             String?
+  latitude           Float?
+  longitude          Float?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  mensagens          ChamadoMensagem[]
+  chamadosAtribuidos Chamado[]                 @relation("AtendenteChamados")
+  notificacoes       NotificacaoProfissional[]
+  user               User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profissionais_plataforma")
+}
+
+model NotificacaoProfissional {
+  id             String             @id @default(cuid())
+  profissionalId String
+  profissional   ProfissionalPlataforma @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+  tipo           String
+  titulo         String
+  mensagem       String
+  lida           Boolean            @default(false)
+  criadoEm       DateTime           @default(now())
+
+  @@index([profissionalId, lida, criadoEm])
+  @@map("notificacoes_profissional")
+}
+
+model Chamado {
+  id              String              @id @default(cuid())
+  /// Nulo quando o chamado é aberto internamente por um profissional Poeira Tecnologia
+  /// (staff → staff, sem tenant envolvido).
+  accountId       String?
+  titulo          String
+  descricao       String
+  status          ChamadoStatus       @default(ABERTO)
+  prioridade      ChamadoPrioridade   @default(NORMAL)
+  /// Área da equipe que deve atender (encaminhamento interno).
+  areaDestino     ChamadoAreaDestino  @default(SUPORTE)
+  atendenteId     String?
+  abertoPor       String
+  emailCliente    String
+  /// UserId do profissional Poeira Tecnologia que abriu (quando é chamado interno staff→staff).
+  abertoPorUserId String?
+  /// Metadados do contexto automático (versão painel, browser, timestamp).
+  contexto        Json?
+  /// Última vez que o cliente e a equipe abriram a conversa (bolinha de não lida).
+  clienteLeuEm    DateTime?
+  equipeLeuEm     DateTime?
+  resolvidoEm     DateTime?
+  fechadoEm       DateTime?
+  criadoEm        DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  mensagens       ChamadoMensagem[]
+  account         Account?            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  atendente       ProfissionalPlataforma? @relation("AtendenteChamados", fields: [atendenteId], references: [id])
+
+  @@index([accountId])
+  @@index([atendenteId])
+  @@index([status])
+  @@index([areaDestino])
+  @@index([areaDestino, status])
+  @@map("chamados")
+}
+
+model ChamadoMensagem {
+  id          String               @id @default(cuid())
+  chamadoId   String
+  autorTipo   ChamadoMensagemAutor
+  autorNome   String
+  conteudo    String
+  anexos      String[]             @default([])
+  atendenteId String?
+  /// Mensagem sugerida/revisada a partir da IA Poeira Tecnologia.
+  geradoPorIA Boolean              @default(false)
+  criadoEm    DateTime             @default(now())
+  atendente   ProfissionalPlataforma?  @relation(fields: [atendenteId], references: [id])
+  chamado     Chamado              @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+
+  @@index([chamadoId])
+  @@map("chamado_mensagens")
+}
+
+model IAConfig {
+  id                  String   @id @default("singleton")
+  systemPromptTenant  String
+  systemPromptSuporte String
+  updatedAt           DateTime @updatedAt
+
+  @@map("ia_config")
+}
+
+model IAFAQ {
+  id        String   @id @default(cuid())
+  pergunta  String
+  resposta  String
+  categoria String?
+  ativo     Boolean  @default(true)
+  usos      Int      @default(0)
+  criadoEm  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ia_faq")
+}
+
+model IALog {
+  id           String   @id @default(cuid())
+  tipo         String
+  accountId    String?
+  pergunta     String
+  resposta     String
+  tokensUsados Int?
+  usouFAQ      Boolean  @default(false)
+  faqId        String?
+  criadoEm     DateTime @default(now())
+
+  @@index([tipo])
+  @@index([accountId])
+  @@index([criadoEm])
+  @@map("ia_logs")
+}
+
+model EmailVerificationCode {
+  id         String   @id @default(cuid())
+  email      String
+  codigo     String
+  tipo       String   @default("VERIFICACAO_EMAIL")
+  tokenReset String?
+  tentativas Int      @default(0)
+  expiraEm   DateTime
+  usado      Boolean  @default(false)
+  criadoEm   DateTime @default(now())
+
+  @@unique([email, tipo])
+}
+
+model ProdutoCategoria {
+  id        String    @id @default(cuid())
+  nome      String
+  accountId String
+  unidadeId String?
+  criadoEm  DateTime  @default(now())
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade   Unidade?  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  produtos  Produto[]
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@map("produto_categorias")
+}
+
+model Produto {
+  id            String                @id @default(cuid())
+  accountId     String
+  unidadeId     String?
+  categoriaId   String?
+  nome          String
+  descricao     String?
+  foto          String?
+  linkexterno   String?
+  precoVenda    Decimal               @db.Decimal(10, 2)
+  precoCusto    Decimal?              @db.Decimal(10, 2)
+  precoPromo    Decimal?              @db.Decimal(10, 2)
+  promoInicio   DateTime?
+  promoFim      DateTime?
+  estoque       Int                   @default(0)
+  estoqueMinimo Int                   @default(5)
+  ativo         Boolean               @default(true)
+  destaque      Boolean               @default(false)
+  criadoEm      DateTime              @default(now())
+  atualizadoEm  DateTime              @updatedAt
+  movimentacoes MovimentacaoEstoque[]
+  variacoes     ProdutoVariacao[]
+  account       Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoria     ProdutoCategoria?     @relation(fields: [categoriaId], references: [id])
+  unidade       Unidade?              @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  reservas      ReservaProduto[]
+  vendas        VendaProduto[]
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@index([categoriaId])
+  @@map("produtos")
+}
+
+model ProdutoVariacao {
+  id         String   @id @default(cuid())
+  produtoId  String
+  nome       String
+  precoVenda Decimal? @db.Decimal(10, 2)
+  precoCusto Decimal? @db.Decimal(10, 2)
+  estoque    Int      @default(0)
+  ativo      Boolean  @default(true)
+  criadoEm   DateTime @default(now())
+  produto    Produto  @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@index([produtoId])
+  @@map("produto_variacoes")
+}
+
+model VendaProduto {
+  id            String       @id @default(cuid())
+  accountId     String
+  produtoId     String
+  variacaoId    String?
+  agendamentoId String?
+  clienteId     String?
+  quantidade    Int          @default(1)
+  precoUnitario Decimal      @db.Decimal(10, 2)
+  precoCusto    Decimal?     @db.Decimal(10, 2)
+  total         Decimal      @db.Decimal(10, 2)
+  vendidoEm     DateTime     @default(now())
+  account       Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  agendamento   Agendamento? @relation(fields: [agendamentoId], references: [id])
+  produto       Produto      @relation(fields: [produtoId], references: [id])
+
+  @@index([accountId])
+  @@index([produtoId])
+  @@index([agendamentoId])
+  @@map("venda_produtos")
+}
+
+model ReservaProduto {
+  id              String        @id @default(cuid())
+  accountId       String
+  produtoId       String
+  variacaoId      String?
+  clienteId       String?
+  clienteNome     String?
+  clienteTelefone String?
+  quantidade      Int           @default(1)
+  dataPrevista    DateTime?
+  status          ReservaStatus @default(PENDENTE)
+  observacao      String?
+  criadoEm        DateTime      @default(now())
+  atualizadoEm    DateTime      @updatedAt
+  account         Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  produto         Produto       @relation(fields: [produtoId], references: [id])
+
+  @@index([accountId])
+  @@index([produtoId])
+  @@map("reserva_produtos")
+}
+
+model MovimentacaoEstoque {
+  id         String           @id @default(cuid())
+  accountId  String
+  produtoId  String
+  variacaoId String?
+  tipo       MovimentacaoTipo
+  quantidade Int
+  motivo     String?
+  vendaId    String?
+  criadoEm   DateTime         @default(now())
+  account    Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  produto    Produto          @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([produtoId])
+  @@map("movimentacoes_estoque")
+}
+
+model Plano {
+  id           String            @id @default(cuid())
+  accountId    String
+  unidadeId    String?
+  nome         String
+  descricao    String?
+  preco        Decimal           @db.Decimal(10, 2)
+  duracaoDias  Int
+  limiteUsos   Int?
+  ativo        Boolean           @default(true)
+  criadoEm     DateTime          @default(now())
+  atualizadoEm DateTime          @updatedAt
+  assinaturas  PlanoAssinatura[]
+  servicos     PlanoServico[]
+  account      Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  unidade      Unidade?          @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@map("planos")
+}
+
+model PlanoServico {
+  id        String  @id @default(cuid())
+  planoId   String
+  servicoId String
+  plano     Plano   @relation(fields: [planoId], references: [id], onDelete: Cascade)
+  servico   Servico @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+
+  @@unique([planoId, servicoId])
+  @@map("plano_servicos")
+}
+
+model PlanoAssinatura {
+  id                 String            @id @default(cuid())
+  accountId          String
+  unidadeId          String?
+  planoId            String
+  clienteId          String
+  status             AssinaturaStatus  @default(PENDENTE)
+  origem             AssinaturaOrigem  @default(BARBEIRO)
+  inicioEm           DateTime?
+  fimEm              DateTime?
+  usosConsumidos     Int               @default(0)
+  avisoLimiteEnviado Boolean           @default(false)
+  observacao         String?
+  criadoEm           DateTime          @default(now())
+  atualizadoEm       DateTime          @updatedAt
+  agendamentoItens   AgendamentoItem[]
+  account            Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  cliente            Cliente           @relation(fields: [clienteId], references: [id])
+  plano              Plano             @relation(fields: [planoId], references: [id])
+  unidade            Unidade?          @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  usos               PlanoUso[]
+
+  @@index([accountId])
+  @@index([unidadeId])
+  @@index([planoId])
+  @@index([clienteId])
+  @@map("plano_assinaturas")
+}
+
+model PlanoUso {
+  id            String          @id @default(cuid())
+  assinaturaId  String
+  agendamentoId String?
+  servicoId     String?
+  consumidoEm   DateTime        @default(now())
+  agendamento   Agendamento?    @relation(fields: [agendamentoId], references: [id])
+  assinatura    PlanoAssinatura @relation(fields: [assinaturaId], references: [id], onDelete: Cascade)
+
+  @@index([assinaturaId])
+  @@map("plano_usos")
+}
+
+/// AccountPacote materializa pacotes COMPRADOS ou MANUAIS (avulsos).
+/// Acesso final = recursos do plano ∪ pacotes ativos da conta.
+model AccountPacote {
+  id                             String       @id @default(cuid())
+  accountId                      String
+  account                        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  pacoteId                       String
+  pacote                         Pacote       @relation(fields: [pacoteId], references: [id], onDelete: Cascade)
+  origem                         OrigemPacote
+  ativo                          Boolean      @default(true)
+  /// true = suspenso porque o novo plano já cobre o conteúdo (≠ cancelado pelo cliente).
+  suspensoPorPlano               Boolean      @default(false)
+  /// Cancelamento self-serve agendado: acesso continua até a renovação; não soma na próxima cobrança.
+  cancelamentoAgendadoEm         DateTime?
+  quantidade                     Int          @default(1)
+  /// Unidades a remover na renovação (cancelamento parcial). Acesso mantém `quantidade` até lá.
+  quantidadeCancelamentoAgendada Int?
+  criadoEm                       DateTime     @default(now())
+
+  @@unique([accountId, pacoteId])
+  @@index([accountId])
+  @@map("account_pacotes")
+}
+
+model Pacote {
+  id                     String          @id @default(cuid())
+  nome                   String
+  descricao              String?
+  tipo                   TipoPacote
+  conteudo               Json            @default("{}")
+  preco                  Decimal         @db.Decimal(10, 2)
+  precoPromocional       Decimal?        @db.Decimal(10, 2)
+  precoPromocionalInicio DateTime?
+  precoPromocionalFim    DateTime?
+  ativo                  Boolean         @default(true)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  contas                 AccountPacote[]
+
+  @@map("pacotes")
+}
+
+enum CampanhaStatus {
+  RASCUNHO
+  EM_REVISAO
+  APROVADA
+  REVISAO_SOLICITADA
+  CANCELADA
+}
+
+enum TipoDesconto {
+  PRECO_FIXO
+  PERCENTUAL
+}
+
+enum TipoAlvo {
+  PLANO
+  PACOTE
+}
+
+model Campanha {
+  id            String           @id @default(cuid())
+  nome          String
+  descricao     String?
+  status        CampanhaStatus   @default(RASCUNHO)
+  criadaPor     String
+  aprovadaPor   String?
+  motivoRevisao String?
+  inicioEm      DateTime
+  fimEm         DateTime
+  criadaEm      DateTime         @default(now())
+  atualizadaEm  DateTime         @updatedAt
+  alvos         CampanhaAlvo[]
+  eventos       CampanhaEvento[]
+
+  @@index([status, inicioEm, fimEm])
+  @@map("campanhas")
+}
+
+model CampanhaAlvo {
+  id            String       @id @default(cuid())
+  campanhaId    String
+  campanha      Campanha     @relation(fields: [campanhaId], references: [id], onDelete: Cascade)
+  tipoAlvo      TipoAlvo
+  alvoId        String
+  tipoDesconto  TipoDesconto
+  valorDesconto Decimal      @db.Decimal(10, 2)
+
+  @@index([campanhaId])
+  @@index([tipoAlvo, alvoId])
+  @@map("campanha_alvos")
+}
+
+/// Append-only: cada mudança de status/campanha. Não editar/apagar.
+model CampanhaEvento {
+  id          String   @id @default(cuid())
+  campanhaId  String
+  campanha    Campanha @relation(fields: [campanhaId], references: [id], onDelete: Cascade)
+  tipo        String
+  criadaEm    DateTime @default(now())
+  atorId      String
+  dadosEmJson Json     @default("{}")
+
+  @@index([campanhaId, criadaEm])
+  @@map("campanha_eventos")
+}
+
+model Subdominio {
+  id        String      @id @default(cuid())
+  /// Nulo enquanto o subdomínio é só de uma prévia (ainda não virou conta).
+  accountId String?
+  account   Account?    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  slug      String      @unique
+  /// Nulo na prévia de advocacia/saúde/nutrição (o tema fica na SitePrevia).
+  nicho     Nicho?
+  /// Prévia que nasceu neste subdomínio. Ao virar conta, ganha accountId e mantém o slug.
+  previaId  String?     @unique @map("previa_id")
+  previa    SitePrevia? @relation(fields: [previaId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+  unidades  Unidade[]
+
+  @@index([accountId])
+  @@map("subdominios")
+}
+
+enum AccountStatus {
+  TRIAL
+  ATIVO
+  VENCIDO
+  CANCELADO
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  CLIENT_ADMIN
+  AFILIADO
+  ATENDENTE
+}
+
+enum ChamadoStatus {
+  ABERTO
+  EM_ATENDIMENTO
+  AGUARDANDO_CLIENTE
+  AGUARDANDO_INTERNO
+  RESOLVIDO
+  FECHADO
+}
+
+enum ChamadoPrioridade {
+  BAIXA
+  NORMAL
+  ALTA
+  URGENTE
+}
+
+enum ChamadoMensagemAutor {
+  CLIENTE
+  ATENDENTE
+  SISTEMA
+}
+
+enum ChamadoAreaDestino {
+  SUPORTE
+  COMERCIAL
+  FINANCEIRO
+  MARKETING
+  TECNICO
+  ADMIN
+}
+
+enum CargoPlataforma {
+  SUPORTE
+  FINANCEIRO
+  MARKETING
+  COMERCIAL
+  TECNICO
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ATIVA
+  CANCELADA
+  VENCIDA
+  PENDENTE
+}
+
+enum FinancialProcessTipo {
+  PREFERENCE
+  PAYMENT
+  PREAPPROVAL
+}
+
+enum FinancialProcessStatus {
+  ABERTO
+  CONCLUIDO
+  FALHOU
+  CANCELADO
+}
+
+enum PaymentAttemptStatus {
+  PENDENTE
+  ACREDITADO
+  EXPIRADO
+  RECUSADO
+  CANCELADO
+}
+
+enum PaymentAttemptMotivo {
+  ASSINATURA
+  UPGRADE
+  RENOVACAO
+  PACOTE
+}
+
+enum AssinaturaEventoTipo {
+  DOWNGRADE_AGENDADO
+  DOWNGRADE_CANCELADO
+  CORTESIA_APLICADA
+}
+
+enum WebhookEventoStatus {
+  RECEBIDO
+  PROCESSANDO
+  PROCESSADO
+  FALHOU
+}
+
+enum Nicho {
+  BARBEARIA
+  ACADEMIA
+  PETSHOP
+  ESTETICA
+}
+
+enum TipoServico {
+  PADRAO
+  HOSPEDAGEM
+  CRECHE
+}
+
+enum SubSegmentoPetshop {
+  BANHO_TOSA
+  DOG_WALKER
+  HOTEL_CRECHE
+  TOSADOR_AUTONOMO
+}
+
+enum SubSegmentoEstetica {
+  SALAO_BELEZA
+  ESTETICA_CORPORAL_FACIAL
+  NAIL_DESIGNER
+  MAQUIADORA
+  SOBRANCELHA_CILIOS
+}
+
+/// Painel em que um módulo de aprendizado ("Como funciona") é exibido.
+enum LearningPainel {
+  TENANT
+  DASHBOARD
+  FERRAMENTAS
+  SERVICOS
+  AFILIADOS
+}
+
+enum DiaSemana {
+  SEG
+  TER
+  QUA
+  QUI
+  SEX
+  SAB
+  DOM
+}
+
+enum MotivoBloqueio {
+  FERIAS
+  FOLGA
+  IMPREVISTO
+  FERIADO
+}
+
+enum OrigemCadastro {
+  APP
+  RECEPCAO
+}
+
+enum StatusAgendamento {
+  CONFIRMADO
+  AGUARDANDO
+  COMPARECEU
+  FALTOU
+  CANCELADO
+}
+
+enum AssinaturaStatus {
+  PENDENTE
+  ATIVA
+  VENCIDA
+  CANCELADA
+}
+
+enum AssinaturaOrigem {
+  BARBEIRO
+  APP
+}
+
+enum TipoMovimentoFinanceiro {
+  RECEITA
+  DESPESA
+}
+
+enum OrigemMovimentoFinanceiro {
+  AGENDAMENTO
+  MANUAL
+  PRODUTO
+  PLANO
+}
+
+enum OrigemAvaliacao {
+  APP
+  MANUAL
+}
+
+enum AfiliadoStatus {
+  PENDENTE
+  ATIVO
+  BLOQUEADO
+}
+
+enum ComissaoStatus {
+  PENDENTE
+  DISPONIVEL
+  PAGA
+  CANCELADA
+}
+
+enum SaqueStatus {
+  SOLICITADO
+  EM_ANALISE
+  PAGO
+  REJEITADO
+}
+
+enum MissaoSlug {
+  PRIMEIRA_VENDA
+  CINCO_CLIENTES
+  DEZ_CLIENTES
+  VINTE_CLIENTES
+  CINQUENTA_CLIENTES
+  CEM_CLIENTES
+  PRIMEIRO_ELITE
+}
+
+enum ReservaStatus {
+  PENDENTE
+  CONFIRMADA
+  RETIRADA
+  CANCELADA
+}
+
+enum MovimentacaoTipo {
+  ENTRADA
+  SAIDA
+  AJUSTE
+}
+
+enum MetodoPagamento {
+  CARTAO
+  PIX
+  BOLETO
+}
+
+model Ferramenta {
+  id               String                @id @default(cuid())
+  nome             String
+  slug             String                @unique
+  descricao        String                @db.Text
+  descricaoCurta   String?
+  preco            Decimal               @db.Decimal(10, 2)
+  ativa            Boolean               @default(true)
+  destaque         Boolean               @default(false)
+  imagemCapa       String?
+  tags             String[]
+  /// Categoria: app | template | material | plugin
+  categoria        String                @default("app")
+  /// URL do YouTube ou Vimeo (embed) para demonstração.
+  videoUrl         String?
+  /// Documentação técnica completa (markdown).
+  documentacao     String?               @db.Text
+  /// Galeria de screenshots (URLs de imagens).
+  galeria          String[]
+  /// Downloads adicionais: array de { label, url, tipo }.
+  downloadsJson    Json?
+  /// Status de publicação: ATIVO | INATIVO | EM_BREVE
+  statusPublicacao String                @default("ATIVO")
+  /// Badge visual: novo | popular | gratuito | destaque | em_breve | (vazio)
+  badge            String?
+  /// URL da versão online/demo da ferramenta.
+  linkPublico      String?
+  /// O que vem junto na compra (um item por linha no admin).
+  inclui           String[]              @default([])
+  /// Requisitos para usar (um item por linha no admin).
+  requisitos       String[]              @default([])
+  criadoEm         DateTime              @default(now())
+  atualizadoEm     DateTime              @updatedAt
+  versoes          FerramentaVersao[]
+  compras          CompraFerramenta[]
+  avaliacoes       AvaliacaoFerramenta[]
+
+  @@map("ferramentas")
+}
+
+model FerramentaVersao {
+  id           String     @id @default(cuid())
+  ferramentaId String
+  versao       String
+  changelog    String?    @db.Text
+  linkDownload String
+  criadoEm     DateTime   @default(now())
+  ferramenta   Ferramenta @relation(fields: [ferramentaId], references: [id], onDelete: Cascade)
+
+  @@index([ferramentaId])
+  @@map("ferramenta_versoes")
+}
+
+model CompraFerramenta {
+  id              String     @id @default(cuid())
+  ferramentaId    String
+  accountId       String
+  valorPago       Decimal    @db.Decimal(10, 2)
+  metodoPagamento String
+  mpPaymentId     String?
+  status          String     @default("PENDENTE")
+  criadoEm        DateTime   @default(now())
+  ferramenta      Ferramenta @relation(fields: [ferramentaId], references: [id], onDelete: Restrict)
+  account         Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([ferramentaId])
+  @@index([mpPaymentId])
+  @@index([status])
+  @@map("compras_ferramenta")
+}
+
+model AvaliacaoFerramenta {
+  id           String     @id @default(cuid())
+  ferramentaId String
+  accountId    String
+  nota         Int
+  comentario   String?    @db.Text
+  criadaEm     DateTime   @default(now())
+  ferramenta   Ferramenta @relation(fields: [ferramentaId], references: [id], onDelete: Cascade)
+  account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([ferramentaId, accountId])
+  @@index([ferramentaId])
+  @@index([accountId])
+  @@map("avaliacoes_ferramenta")
+}
+
+/// Vitrine pública de desenvolvimento sob demanda (não confundir com Servico do tenant).
+model ServicoPlataforma {
+  id             String            @id @default(cuid())
+  nome           String
+  slug           String            @unique
+  descricao      String            @db.Text
+  descricaoCurta String?
+  imagemCapa     String?
+  icone          String?
+  casesExemplos  String?           @db.Text
+  faqs           Json              @default("[]")
+  ativo          Boolean           @default(true)
+  destaque       Boolean           @default(false)
+  ordem          Int               @default(0)
+  criadoEm       DateTime          @default(now())
+  atualizadoEm   DateTime          @updatedAt
+  contratos      ContratoServico[]
+  leads          LeadServico[]
+
+  @@map("servicos_plataforma")
+}
+
+model ContratoServico {
+  id              String        @id @default(cuid())
+  servicoId       String
+  accountId       String
+  tipo            String
+  valor           Decimal?      @db.Decimal(10, 2)
+  descricao       String?       @db.Text
+  status          String        @default("NEGOCIACAO")
+  mpPreapprovalId String?
+  mpPaymentId     String?
+  mpPreferenceId  String?
+  linkPagamento   String?
+  proximaCobranca DateTime?
+  criadoEm        DateTime      @default(now())
+  atualizadoEm    DateTime      @updatedAt
+  servico         ServicoPlataforma @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+  account         Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([servicoId])
+  @@index([status])
+  @@index([mpPaymentId])
+  @@index([mpPreapprovalId])
+  @@map("contratos_servico")
+}
+
+/// Pedido de serviço sob medida: chega como lead → orçamento → checkout Poeira Tecnologia → pago.
+model LeadServico {
+  id              String         @id @default(cuid())
+  /// Nulo quando o pedido veio do formulário geral sem escolher serviço.
+  servicoId       String?
+  /// Conta logada que fez o pedido (Central). Nulo no site público.
+  accountId       String?
+  nome            String
+  email           String
+  telefone        String?
+  mensagem        String         @db.Text
+  /// Prazo que o cliente pediu ("Sem pressa", "Em até 1 mês"...).
+  prazo           String?
+  /// NOVO | ORCAMENTO | CHECKOUT | PAGO | PERDIDO
+  status          String         @default("NOVO")
+  /// Nome do projeto no orçamento (vai para o checkout).
+  orcamentoTitulo String?
+  orcamentoValor  Decimal?       @db.Decimal(10, 2)
+  orcamentoEscopo String?        @db.Text
+  /// Prazo de entrega combinado no orçamento.
+  orcamentoPrazo  String?
+  linkCheckoutId  String?        @unique
+  criadoEm        DateTime       @default(now())
+  atualizadoEm    DateTime       @default(now()) @updatedAt
+  servico         ServicoPlataforma? @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  account         Account?       @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  linkCheckout    LinkCheckout?  @relation(fields: [linkCheckoutId], references: [id], onDelete: SetNull)
+
+  @@index([servicoId])
+  @@index([accountId])
+  @@index([status])
+  @@index([criadoEm])
+  @@map("leads_servico")
+}
+
+/// NF anexada manualmente pelo Admin a uma transação (assinatura, ferramenta ou serviço).
+model NotaFiscal {
+  id            String   @id @default(cuid())
+  transacaoTipo String
+  transacaoId   String
+  accountId     String
+  arquivo       String
+  numero        String?
+  criadoEm      DateTime @default(now())
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([transacaoTipo, transacaoId])
+  @@index([accountId, criadoEm])
+  @@map("notas_fiscais")
+}
+
+/// "Acessar como cliente": SUPER_ADMIN entrando no painel de uma conta.
+model AcessoAdminLog {
+  id          String    @id @default(cuid())
+  adminId     String
+  accountId   String
+  iniciadoEm  DateTime  @default(now())
+  encerradoEm DateTime?
+
+  @@index([adminId, encerradoEm])
+  @@index([accountId])
+  @@map("acesso_admin_logs")
+}
+
+/// Sino do painel Admin. adminId null = visível para todos os SUPER_ADMIN.
+model AdminNotificacao {
+  id        String   @id @default(cuid())
+  /// NOVA_CONTA | COMPRA_FERRAMENTA | NOVO_AFILIADO | TRIAL_VENCENDO | CHAMADO | CONTRATO_SERVICO | CANCELAMENTO
+  tipo      String
+  titulo    String
+  descricao String?
+  lida      Boolean  @default(false)
+  /// Destino ao clicar na notificação.
+  url       String?
+  /// Idempotência: webhook/cron que reprocessa o mesmo evento não duplica.
+  chave     String?  @unique
+  criadaEm  DateTime @default(now())
+  adminId   String?
+
+  @@index([criadaEm])
+  @@index([lida])
+  @@map("admin_notificacoes")
+}
+
+/// Pediu pra gente montar o sistema: deixou nome do negócio e WhatsApp.
+/// Negócio da prospecção: registro central. Prévia, demo do contato frio e
+/// conversa apontam para ele.
+model LeadContato {
+  id                 String             @id @default(cuid())
+  nomeNegocio        String
+  /// Só dígitos, com DDD (sem o 55). Vazio quando o negócio ainda não tem WhatsApp.
+  whatsapp           String?
+  nicho              Nicho?
+  /// De onde veio: formulário (ex.: landing-barbearia-whatsapp), previa, contato-frio, rastro.
+  origem             String
+  cidade             String?
+  placeId            String?
+  criadoEm           DateTime           @default(now())
+  contatadoEm        DateTime?
+  /// Coluna da Esteira.
+  etapa              EtapaProspeccao    @default(ENCONTRADO)
+  etapaEm            DateTime?
+  /// Valor do negócio fechado (R$), informado ao mover para Fechado.
+  valorFechado       Decimal?           @db.Decimal(10, 2)
+  /// JID que o WhatsApp aceitou (s.whatsapp.net ou lid), achado pelo serviço antes do 1º envio.
+  whatsappJid        String?
+  /// O número foi conferido e não tem WhatsApp.
+  semWhatsapp        Boolean            @default(false)
+  /// Respondeu com mensagem automática (menu, ausência, boas-vindas): a IA não responde.
+  respostaAutomatica Boolean            @default(false)
+  /// O agente Conversa não envia mais nada para este negócio.
+  conversaPausada    Boolean            @default(false)
+  /// Por que saiu da esteira (etapa DESCARTADO): nao_respondeu, sem_interesse, sem_whatsapp, fora_do_perfil, outro.
+  motivoDescarte     String?            @map("motivo_descarte")
+  previas            SitePrevia[]
+  gastos             GastoProspeccao[]
+  demos              Account[]
+  eventos            ProspeccaoEvento[]
+
+  @@index([criadoEm])
+  @@index([whatsapp])
+  @@index([placeId])
+  @@index([etapa])
+  @@index([whatsappJid])
+  @@map("leads_contato")
+}
+
+enum EtapaProspeccao {
+  ENCONTRADO
+  PREVIA_PRONTA
+  CONTATADO
+  RESPONDEU
+  FECHADO
+  /// Saiu da esteira (não respondeu, sem interesse...). O motivo fica no negócio.
+  DESCARTADO
+}
+
+enum AgenteProspeccao {
+  RASTRO
+  PREVIAS
+  CONTATO_FRIO
+  CONVERSA
+  /// Agente de fora (ex.: Grok) pela API /api/v1; o nome vem da chave.
+  EXTERNO
+}
+
+enum TipoEventoProspeccao {
+  BUSCA
+  PREVIA_GERADA
+  CONTATO_FRIO_GERADO
+  MENSAGEM_ENVIADA
+  RESPOSTA_RECEBIDA
+  ETAPA_MUDOU
+  LEAD_CRIADO
+  LEAD_ATUALIZADO
+  NOTA
+}
+
+enum CategoriaGasto {
+  /// Tokens de IA (informados pelo agente externo ou lançados à mão).
+  IA
+  /// Assinatura de ferramenta (ex.: Grok, ChatGPT, WhatsApp API).
+  ASSINATURA
+  /// Google Maps, fotos, domínio, anúncios e afins.
+  FERRAMENTA
+  OUTRO
+}
+
+/// Fluxo de caixa da prospecção: cada gasto (tokens de IA por agente ou lançamento
+/// à mão). A receita é o valor dos negócios Fechados.
+model GastoProspeccao {
+  id            String         @id @default(cuid())
+  categoria     CategoriaGasto @default(IA)
+  /// Quem gastou: nome do agente (Grok, ChatGPT...) ou do fornecedor.
+  agenteNome    String         @map("agente_nome")
+  chaveAgenteId String?        @map("chave_agente_id")
+  chaveAgente   ChaveAgente?   @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+  modelo        String?
+  tokensEntrada Int?           @map("tokens_entrada")
+  tokensSaida   Int?           @map("tokens_saida")
+  /// Como o agente informou (US$); null quando o lançamento foi direto em R$.
+  valorUsd      Decimal?       @map("valor_usd") @db.Decimal(12, 6)
+  /// Valor em R$ (convertido na hora pela cotação, ou lançado em R$).
+  valorBrl      Decimal        @map("valor_brl") @db.Decimal(12, 2)
+  cotacao       Decimal?       @db.Decimal(8, 4)
+  descricao     String?
+  leadId        String?        @map("lead_id")
+  lead          LeadContato?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  /// API (o agente informou) ou MANUAL (lançado no admin).
+  origem        String         @default("MANUAL")
+  em            DateTime       @default(now())
+
+  @@index([em])
+  @@index([agenteNome, em])
+  @@map("gastos_prospeccao")
+}
+
+/// Tudo o que acontece com um negócio da prospecção, com o agente que fez.
+/// A conversa é a sequência de MENSAGEM_ENVIADA / RESPOSTA_RECEBIDA.
+model ProspeccaoEvento {
+  id            String               @id @default(cuid())
+  leadId        String               @map("lead_id")
+  lead          LeadContato          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  agente        AgenteProspeccao
+  tipo          TipoEventoProspeccao
+  texto         String
+  criadoEm      DateTime             @default(now()) @map("criado_em")
+  /// Ordem de gravação na Poeira Tecnologia. `criadoEm` de mensagem do WhatsApp é o horário
+  /// do WhatsApp (pode chegar atrasada); o cursor de /conversas/novas anda por aqui.
+  seq           BigInt               @unique @default(autoincrement())
+  /// Id da mensagem no WhatsApp (mensagens que passaram pelo serviço).
+  waId          String?              @unique @map("wa_id")
+  /// Enviada sozinha pelo agente Conversa (fixa ou IA), não por uma pessoa.
+  porAgente     Boolean              @default(false) @map("por_agente")
+  /// Escrita pela IA.
+  comIa         Boolean              @default(false) @map("com_ia")
+  /// Resposta automática do negócio (menu, ausência, boas-vindas).
+  automatica    Boolean              @default(false)
+  lidaEm        DateTime?            @map("lida_em")
+  custoUsd      Decimal?             @map("custo_usd") @db.Decimal(10, 6)
+  /// Agente externo: nome da chave que fez (ex.: "Grok").
+  agenteNome    String?              @map("agente_nome")
+  chaveAgenteId String?              @map("chave_agente_id")
+  chaveAgente   ChaveAgente?         @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, criadoEm])
+  @@index([criadoEm])
+  @@index([porAgente, criadoEm])
+  @@map("prospeccao_eventos")
+}
+
+/// Ajustes do agente Conversa (linha única, id "unica").
+model ConversaConfig {
+  id              String    @id @default("unica")
+  pausado         Boolean   @default(true)
+  /// Modo teste: só envia para os números de numerosTeste.
+  somenteTeste    Boolean   @default(true) @map("somente_teste")
+  numerosTeste    String[]  @default([]) @map("numeros_teste")
+  limiteEnviosDia Int       @default(15) @map("limite_envios_dia")
+  intervaloMinSeg Int       @default(180) @map("intervalo_min_seg")
+  intervaloMaxSeg Int       @default(480) @map("intervalo_max_seg")
+  proximoEnvioEm  DateTime? @map("proximo_envio_em")
+  /// Trava do tique (um por vez).
+  ocupadoAte      DateTime? @map("ocupado_ate")
+  atualizadoEm    DateTime  @default(now()) @updatedAt @map("atualizado_em")
+
+  @@map("prospeccao_conversa_config")
+}
+
+/// Chave de um agente externo para a API /api/v1 (só o hash fica guardado).
+model ChaveAgente {
+  id              String             @id @default(cuid())
+  nome            String
+  /// Começo da chave, para reconhecer na lista (ex.: "kor_ag_3f9a").
+  prefixo         String
+  hash            String             @unique @map("hash_chave")
+  /// prospeccao, conversas, previas, ferramentas, servicos, checkout,
+  /// chamados, blog, financeiro, skills; "tudo" libera todas.
+  escopos         String[]           @default([])
+  /// Papel da chave: o que o catálogo (GET /api/v1) e as skills mostram e
+  /// quais rotas ela alcança, além dos escopos acima.
+  escopo          PerfilAgente       @default(VENDAS)
+  ativo           Boolean            @default(true)
+  ultimoUsoEm     DateTime?          @map("ultimo_uso_em")
+  criadoPorId     String?            @map("criado_por_id")
+  criadoEm        DateTime           @default(now()) @map("criado_em")
+  desativadoEm    DateTime?          @map("desativado_em")
+  eventos         ProspeccaoEvento[]
+  eventosAgente   EventoAgente[]
+  linksCheckout   LinkCheckout[]
+  cuponsCheckout  CupomCheckout[]
+  skills          SkillAgente[]
+  gastos          GastoProspeccao[]
+  postsCronograma PostCronograma[]
+
+  @@map("chaves_agente")
+}
+
+/// VENDAS: prospecção, leads, prévias, mensagens, gastos, checkout e as skills
+/// de venda do banco. CONTEUDO: blog, cronograma, Lista Negra e skills de
+/// conteúdo. BUFFER_WORKER: só puxa os posts vencidos e marca o envio.
+/// GERAL: tudo.
+enum PerfilAgente {
+  VENDAS
+  CONTEUDO
+  BUFFER_WORKER
+  GERAL
+}
+
+/// Chave do cliente para a API da conta (/api/conta/v1) e o MCP (/api/conta/mcp).
+/// Só alcança os dados da própria conta; só o hash fica guardado.
+model ChaveConta {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  nome        String
+  /// Começo da chave, para reconhecer na lista (ex.: "kor_ct_3f9a2b").
+  prefixo     String
+  hash        String    @unique @map("hash_chave")
+  /// leitura, decisoes, pedidos.
+  escopos     String[]  @default([])
+  criadoPorId String?   @map("criado_por_id")
+  criadoEm    DateTime  @default(now()) @map("criado_em")
+  ultimoUsoEm DateTime? @map("ultimo_uso_em")
+  revogadaEm  DateTime? @map("revogada_em")
+
+  @@index([accountId])
+  @@map("chaves_conta")
+}
+
+/// O que um agente externo fez pela /api/v1 fora de um lead (checkout,
+/// chamados, blog, financeiro, skills). Entra no feed ao vivo com o nome do agente.
+model EventoAgente {
+  id            String       @id @default(cuid())
+  chaveAgenteId String?      @map("chave_agente_id")
+  chaveAgente   ChaveAgente? @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+  agenteNome    String       @map("agente_nome")
+  /// Escopo da área: servicos, checkout, chamados, blog, financeiro, skills.
+  area          String
+  /// operationId da ação (ex.: gerar_checkout).
+  acao          String
+  texto         String
+  /// Tela do admin onde ver o que mudou (ex.: /admin/chamados/abc).
+  link          String?
+  criadoEm      DateTime     @default(now()) @map("criado_em")
+
+  @@index([criadoEm])
+  @@map("eventos_agente")
+}
+
+/// Link de pagamento gerado por um agente: abre o checkout da Poeira Tecnologia
+/// (/checkout/link/{token}) com os Bricks do Mercado Pago, sem login.
+model LinkCheckout {
+  id               String       @id @default(cuid())
+  token            String       @unique
+  email            String
+  /// PLANO | PACOTE | SERVICO | FERRAMENTA | SITE
+  tipo             String
+  produtoId        String?      @map("produto_id")
+  produtoNome      String       @map("produto_nome")
+  descricao        String?
+  valor            Decimal      @db.Decimal(10, 2)
+  /// ABERTO | PENDENTE | PAGO | RECUSADO | CANCELADO | EXPIRADO
+  status           String       @default("ABERTO")
+  metodo           String?
+  mpPaymentId      String?      @map("mp_payment_id")
+  leadId           String?      @map("lead_id")
+  /// Prévia que esse pagamento fecha: ao pagar, o admin recebe o aviso para converter em conta.
+  previaId         String?      @map("previa_id")
+  chaveAgenteId    String?      @map("chave_agente_id")
+  chaveAgente      ChaveAgente? @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+  agenteNome       String?      @map("agente_nome")
+  expiraEm         DateTime     @map("expira_em")
+  pagoEm           DateTime?    @map("pago_em")
+  criadoEm         DateTime     @default(now()) @map("criado_em")
+  atualizadoEm     DateTime     @updatedAt @map("atualizado_em")
+  pedidoServico    LeadServico?
+  /// Preço antes de qualquer desconto (aparece riscado). null = sem desconto.
+  valorCheio       Decimal?     @map("valor_cheio") @db.Decimal(10, 2)
+  /// Cupom aplicado (CupomCheckout.codigo) e quanto ele tirou.
+  cupomCodigo      String?      @map("cupom_codigo")
+  descontoCupom    Decimal?     @map("desconto_cupom") @db.Decimal(10, 2)
+  /// Mostra o campo "Tem cupom?" na página.
+  permitirCupom    Boolean      @default(true) @map("permitir_cupom")
+  /// Máximo de parcelas no cartão e até quantas o link promete sem juros.
+  parcelasMax      Int          @default(12) @map("parcelas_max")
+  parcelasSemJuros Int          @default(12) @map("parcelas_sem_juros")
+  /// Desconto (%) só para quem paga no Pix.
+  descontoPix      Decimal?     @map("desconto_pix") @db.Decimal(5, 2)
+  /// Valor que o cliente pagou de fato (Pix com desconto, por exemplo).
+  valorPago        Decimal?     @map("valor_pago") @db.Decimal(10, 2)
+  parcelasPagas    Int?         @map("parcelas_pagas")
+  /// Venda dividida em vários checkouts (entrada + saldo): mesmo grupo, etapa 1..etapas.
+  grupoId          String?      @map("grupo_id")
+  etapa            Int          @default(1)
+  etapas           Int          @default(1)
+  /// Data combinada para pagar esta etapa (a 1ª é hoje).
+  venceEm          DateTime?    @map("vence_em")
+
+  @@index([grupoId])
+  @@index([email])
+  @@index([mpPaymentId])
+  @@index([previaId])
+  @@index([status, criadoEm])
+  @@map("links_checkout")
+}
+
+/// Cupom dos links de checkout (criado pelo admin ou por um agente).
+/// Diferente de Cupom, que é do programa de afiliados.
+model CupomCheckout {
+  id            String       @id @default(cuid())
+  codigo        String       @unique
+  /// PERCENTUAL | VALOR
+  tipo          String
+  valor         Decimal      @db.Decimal(10, 2)
+  descricao     String?
+  /// Só vale para este e-mail (null = qualquer um).
+  email         String?
+  /// Só vale para estes tipos de produto (vazio = todos).
+  tipos         String[]     @default([])
+  valorMinimo   Decimal?     @map("valor_minimo") @db.Decimal(10, 2)
+  limiteUsos    Int?         @map("limite_usos")
+  totalUsos     Int          @default(0) @map("total_usos")
+  validoAte     DateTime?    @map("valido_ate")
+  ativo         Boolean      @default(true)
+  chaveAgenteId String?      @map("chave_agente_id")
+  chaveAgente   ChaveAgente? @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+  agenteNome    String?      @map("agente_nome")
+  criadoEm      DateTime     @default(now()) @map("criado_em")
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em")
+
+  @@map("cupons_checkout")
+}
+
+/// Skill registrada pela API (POST /api/v1/skills): fica no banco, pronta
+/// para usar e executar, sem deploy.
+model SkillAgente {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  nome          String
+  descricao     String
+  /// O SKILL.md inteiro.
+  conteudo      String       @db.Text
+  /// Arquivos de apoio: [{ nome, conteudo }].
+  referencias   Json         @default("[]")
+  ativa         Boolean      @default(true)
+  /// Para quem a skill aparece: chaves de VENDAS, de CONTEUDO ou as duas.
+  escopo        EscopoSkill  @default(VENDAS)
+  chaveAgenteId String?      @map("chave_agente_id")
+  chaveAgente   ChaveAgente? @relation(fields: [chaveAgenteId], references: [id], onDelete: SetNull)
+  agenteNome    String?      @map("agente_nome")
+  criadoEm      DateTime     @default(now()) @map("criado_em")
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em")
+
+  @@map("skills_agente")
+}
+
+enum EscopoSkill {
+  VENDAS
+  CONTEUDO
+  AMBOS
+}
+
+/// Lista Negra de copy: o que nunca pode sair em texto gerado pela Poeira Tecnologia.
+/// O Revisor e toda geração aplicam os itens ativos (junto com o slop.json).
+model ItemListaNegra {
+  id                   String         @id @default(cuid())
+  termo                String
+  tipo                 TipoListaNegra @default(PALAVRA)
+  substituicaoSugerida String?        @map("substituicao_sugerida")
+  motivo               String?
+  ativo                Boolean        @default(true)
+  agenteNome           String?        @map("agente_nome")
+  criadoEm             DateTime       @default(now()) @map("criado_em")
+  atualizadoEm         DateTime       @updatedAt @map("atualizado_em")
+
+  @@unique([tipo, termo])
+  @@index([ativo])
+  @@map("lista_negra")
+}
+
+/// PALAVRA e FRASE: casam como texto inteiro, sem diferenciar maiúsculas.
+/// REGEX: expressão regular (JS). REGRA_COPY: instrução para o prompt.
+enum TipoListaNegra {
+  PALAVRA
+  FRASE
+  REGEX
+  REGRA_COPY
+}
+
+/// Cronograma de conteúdo da Poeira Tecnologia: posts, carrosséis, threads e artigos
+/// agendados. No horário, o script do Buffer puxa os PENDENTES vencidos.
+model PostCronograma {
+  id                String            @id @default(cuid())
+  rede              RedeCronograma
+  formato           FormatoCronograma @default(POST)
+  titulo            String?
+  texto             String            @db.Text
+  /// Carrossel: { slides: [{ id, titulo, texto, imagem, imagemDica, layout }], marca }.
+  slidesJson        Json?             @map("slides_json")
+  /// URLs públicas das imagens já renderizadas (na ordem).
+  midiasUrls        String[]          @default([]) @map("midias_urls")
+  status            StatusCronograma  @default(RASCUNHO)
+  agendadoPara      DateTime          @map("agendado_para")
+  enviadoBufferEm   DateTime?         @map("enviado_buffer_em")
+  publicadoEm       DateTime?         @map("publicado_em")
+  erroDetalhe       String?           @map("erro_detalhe")
+  /// Id do post no Buffer (o script informa ao marcar ENVIADO_BUFFER).
+  bufferId          String?           @map("buffer_id")
+  criadoPorAgenteId String?           @map("criado_por_agente_id")
+  criadoPorAgente   ChaveAgente?      @relation(fields: [criadoPorAgenteId], references: [id], onDelete: SetNull)
+  agenteNome        String?           @map("agente_nome")
+  criadoEm          DateTime          @default(now()) @map("criado_em")
+  atualizadoEm      DateTime          @updatedAt @map("atualizado_em")
+
+  @@index([status, agendadoPara])
+  @@index([agendadoPara])
+  @@map("posts_cronograma")
+}
+
+enum RedeCronograma {
+  INSTAGRAM
+  X
+  LINKEDIN
+  BLOG
+}
+
+enum FormatoCronograma {
+  POST
+  CARROSSEL
+  THREAD
+  ARTIGO
+}
+
+enum StatusCronograma {
+  RASCUNHO
+  PENDENTE
+  ENVIADO_BUFFER
+  PUBLICADO
+  ERRO
+}
+
+enum OrigemPacote {
+  INCLUSO_PLANO
+  COMPRADO
+  MANUAL
+}
+
+enum TipoPacote {
+  TEMAS
+  PALETAS
+  UNIDADES
+  DOMINIO
+}
+
+enum DominioStatus {
+  PENDENTE
+  PROPAGANDO
+  ATIVO
+  ERRO
+  ERRO_DNS
+  DESCONECTADO
+}
+
+enum DominioOrigem {
+  PLANO
+  PACOTE
+}
+
+/// Artigos do blog público (/artigos). Conteúdo é HTML sanitizado gerado pelo TipTap.
+model Artigo {
+  id                     String          @id @default(cuid())
+  titulo                 String
+  slug                   String          @unique
+  /// true após a primeira publicação — mudar o slug quebraria SEO.
+  slugTravado            Boolean         @default(false)
+  /// Meta description (50–160 caracteres).
+  resumo                 String
+  conteudo               String          @db.Text
+  imagemCapa             String?
+  imagemCapaAlt          String?
+  /// Crédito da capa vinda do Pexels/Unsplash.
+  imagemCapaCreditoAutor String?
+  imagemCapaCreditoLink  String?
+  categoria              CategoriaArtigo
+  tags                   String[]
+  status                 StatusArtigo    @default(RASCUNHO)
+  publicadoEm            DateTime?
+  agendadoPara           DateTime?
+  tempoLeitura           Int?
+  autorId                String
+  autor                  User            @relation(fields: [autorId], references: [id])
+  visualizacoes          Int             @default(0)
+  criadoEm               DateTime        @default(now())
+  atualizadoEm           DateTime        @updatedAt
+
+  @@index([status, publicadoEm])
+  @@index([categoria])
+  @@index([slug])
+  @@map("artigos")
+}
+
+enum PlanType {
+  NORMAL
+  FUNDADOR
+}
+
+/// Vaga do Fundador segurada no começo do cadastro da home (vale 30 min).
+/// Guarda o lote ativo de cada nicho naquele momento: { "BARBEARIA": planId }.
+model FundadorReserva {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  lotes     Json
+  usadaEm   DateTime?
+
+  @@index([createdAt])
+  @@map("fundador_reservas")
+}
+
+/// Diagnóstico da barbearia respondido (landing ou artigo), com ou sem conta.
+model QuizResponse {
+  id                     String   @id @default(uuid())
+  createdAt              DateTime @default(now())
+  /// "landing-barbearia" ou "artigo-{slug}".
+  origem                 String
+  /// Id gerado no navegador — liga o quiz ao cadastro (converteu).
+  sessaoId               String?
+  nome                   String
+  respostas              Json
+  resultadoLucroOtimista Decimal  @db.Decimal(12, 2)
+  resultadoLucroProvavel Decimal  @db.Decimal(12, 2)
+  converteu              Boolean  @default(false)
+
+  @@index([origem])
+  @@index([sessaoId])
+  @@map("quiz_responses")
+}
+
+enum CategoriaArtigo {
+  BARBEARIA
+  PETSHOP
+  ESTETICA
+  GESTAO
+}
+
+enum StatusArtigo {
+  RASCUNHO
+  PUBLICADO
+  AGENDADO
+}
+
+/// Personalização de um e-mail da plataforma (chave = tipo, ver lib/email-templates).
+/// Campos vazios = texto padrão do código.
+model EmailTemplate {
+  chave      String   @id
+  /// false = o e-mail deixa de ser enviado.
+  ativo      Boolean  @default(true)
+  assunto    String?
+  titulo     String?
+  /// Texto livre; parágrafos separados por linha em branco; aceita {{variaveis}}.
+  mensagem   String?
+  botaoTexto String?
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@map("email_templates")
+}
+
+/// E-mails de acompanhamento do teste já enviados (um por chave por conta).
+model TrialEmailEnviado {
+  id        String   @id @default(cuid())
+  accountId String
+  chave     String
+  enviadoEm DateTime @default(now())
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, chave])
+  @@map("trial_emails_enviados")
+}
+
+enum PreviaTema {
+  ADVOCACIA
+  SAUDE
+  NUTRICAO
+}
+
+enum PreviaStatus {
+  RASCUNHO
+  ENVIADA
+  APROVADA
+  DESCARTADA
+}
+
+/// Prévia de site gerada a partir do perfil do Google de um profissional liberal.
+/// `dados` segue o tipo DadosPrevia (lib/previas/tipos).
+model SitePrevia {
+  id         String       @id @default(cuid())
+  slug       String       @unique
+  tema       PreviaTema
+  placeId    String?
+  dados      Json
+  status     PreviaStatus @default(RASCUNHO)
+  leadId     String?
+  lead       LeadContato? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  criadoEm   DateTime     @default(now())
+  /// criadoEm + 30 dias; depois disso a página pública mostra "Prévia expirada".
+  expiraEm   DateTime
+  subdominio Subdominio?
+
+  @@index([status, criadoEm])
+  @@index([leadId])
+  @@map("site_previas")
+}
+
+// ─── Chefes: Ficha do Negócio e Execuções ───────────────────────────────────
+
+enum ObjetivoNegocio {
+  MAIS_CLIENTES
+  MAIS_VENDAS
+  ORGANIZAR
+  OUTRO
+}
+
+enum OrigemFicha {
+  MANUAL
+  RASTRO
+}
+
+/// O que os chefes sabem do negócio. Uma por Account.
+model FichaNegocio {
+  id            String          @id @default(cuid())
+  accountId     String          @unique @map("account_id")
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  nomeNegocio   String          @map("nome_negocio")
+  cidade        String
+  oQueVende     String          @map("o_que_vende") @db.Text
+  paraQuem      String          @map("para_quem") @db.Text
+  objetivo      ObjetivoNegocio
+  objetivoOutro String?         @map("objetivo_outro")
+  /// Link ou @ de cada rede.
+  instagram     String?
+  site          String?
+  google        String?
+  youtube       String?
+  linkedin      String?
+  x             String?
+  /// Exemplos de como o dono escreve.
+  comoFala      String?         @map("como_fala") @db.Text
+  /// Palavras/coisas que o dono não quer de jeito nenhum.
+  naoQuer       String?         @map("nao_quer") @db.Text
+  origem        OrigemFicha     @default(MANUAL)
+  criadaEm      DateTime        @default(now()) @map("criada_em")
+  atualizadaEm  DateTime        @updatedAt @map("atualizada_em")
+
+  @@map("fichas_negocio")
+}
+
+enum Departamento {
+  DIRETORIA
+  PRESENCA
+  REDES
+  VENDAS
+  ESTRATEGIA
+  OPERACAO
+  BASTIDOR
+}
+
+enum TipoExecucao {
+  CHEFE
+  SKILL
+  REVISOR
+  /// Decisão aprovada virando peça pronta (Entregas).
+  PRODUCAO
+}
+
+enum StatusExecucao {
+  NA_FILA
+  RODANDO
+  CONCLUIDA
+  ERRO
+  RECUSADA
+}
+
+/// Decisão do dono sobre o resultado (Central). SKILL concluída nasce PENDENTE.
+enum DecisaoExecucao {
+  PENDENTE
+  APROVADA
+  PASSADA
+  AJUSTAR
+}
+
+/// Registro de cada execução: chefe → skill → revisor (via execucaoPaiId).
+model ExecucaoSkill {
+  id            String           @id @default(cuid())
+  accountId     String           @map("account_id")
+  account       Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  departamento  Departamento
+  /// Ex.: "Editora Pauta".
+  chefe         String
+  /// Ex.: "instagram"; null quando é o próprio chefe/revisor.
+  repositorio   String?
+  /// Ex.: "ig-profile".
+  skill         String?
+  tipo          TipoExecucao
+  execucaoPaiId String?          @map("execucao_pai_id")
+  execucaoPai   ExecucaoSkill?   @relation("ExecucaoArvore", fields: [execucaoPaiId], references: [id])
+  filhas        ExecucaoSkill[]  @relation("ExecucaoArvore")
+  entrada       Json
+  saida         String?          @db.Text
+  /// Título curto da decisão (até 8 palavras: o que é e para quem), gerado junto com a saída.
+  titulo        String?          @db.VarChar(120)
+  status        StatusExecucao   @default(NA_FILA)
+  erro          String?
+  modelo        String?
+  tokensEntrada Int              @default(0) @map("tokens_entrada")
+  tokensSaida   Int              @default(0) @map("tokens_saida")
+  /// Custo em milionésimos de dólar (nunca float).
+  custoMicroUsd Int              @default(0) @map("custo_micro_usd")
+  criadaEm      DateTime         @default(now()) @map("criada_em")
+  iniciadaEm    DateTime?        @map("iniciada_em")
+  concluidaEm   DateTime?        @map("concluida_em")
+  decisao       DecisaoExecucao?
+  decididaEm    DateTime?        @map("decidida_em")
+  /// Texto do "Quase?" quando decisao = AJUSTAR.
+  ajuste        String?          @db.Text
+  /// Norte: quem faz a ação aprovada ("plataforma" | "eu").
+  escolha       String?
+  /// Provedor que rodou (null = execuções antigas: Anthropic com a chave da Poeira Tecnologia).
+  provedor      ProvedorIA?
+
+  @@index([accountId, departamento, criadaEm])
+  @@index([status, criadaEm])
+  @@map("execucoes_skill")
+}
+
+/// Peça pronta que nasce de uma decisão aprovada na Central (carrossel,
+/// roteiro, post, thread, títulos, thumbnail ou texto). Cai em "Entregas"
+/// do departamento; carrossel abre no Editor de carrossel.
+model EntregaChefe {
+  id                String          @id @default(cuid())
+  accountId         String          @map("account_id")
+  account           Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  departamento      Departamento
+  chefe             String
+  /// A execução SKILL aprovada que originou a peça (uma entrega por decisão).
+  execucaoOrigemId  String          @unique @map("execucao_origem_id")
+  /// A execução PRODUCAO que gerou a peça (a última tentativa).
+  execucaoId        String?         @map("execucao_id")
+  /// CARROSSEL | ROTEIRO | POST | THREAD | TITULO | THUMBNAIL | TEXTO
+  tipo              String
+  /// INSTAGRAM | YOUTUBE | X | LINKEDIN | TIKTOK (null = fora das redes).
+  rede              String?
+  titulo            String          @db.VarChar(160)
+  /// NA_FILA | PRODUZINDO | PRONTA | ERRO
+  status            String          @default("PRODUZINDO")
+  /// Etapa atual da produção (LENDO | ESCREVENDO | MONTANDO | SALVANDO).
+  producaoEtapa     String?         @map("producao_etapa")
+  producaoInicio    DateTime?       @map("producao_inicio")
+  /// Passou daqui sem terminar: vira ERRO por tempo limite.
+  producaoPrazo     DateTime?       @map("producao_prazo")
+  /// Peça em texto (roteiro, post, thread, títulos…).
+  texto             String?         @db.Text
+  /// Carrossel: { slides: [{ titulo, texto, imagem, imagemDica }], marca, legenda }.
+  conteudo          Json?
+  erro              String?
+  /// De onde veio o insumo: [{ chefe, titulo, execucaoId }] (departamentos conectados).
+  fontes            Json            @default("[]")
+  /// Estúdio de Redes: EM_REVISAO | APROVADO | PROGRAMADO | PUBLICADO.
+  etapa             String          @default("EM_REVISAO")
+  /// Uma linha sobre a peça (painel lateral do estúdio).
+  descricao         String?         @db.VarChar(400)
+  /// Dia em que a peça sai (Cronograma).
+  programadaPara    DateTime?       @map("programada_para")
+  publicadaEm       DateTime?       @map("publicada_em")
+  /// Post real vinculado: { rede, id, link, data, texto, capa }.
+  vinculo           Json?
+  /// A versão principal (o conteudo da entrega é sempre o dela).
+  versaoPrincipalId String?         @map("versao_principal_id")
+  versoes           VersaoEntrega[]
+  criadaEm          DateTime        @default(now()) @map("criada_em")
+  atualizadaEm      DateTime        @updatedAt @map("atualizada_em")
+
+  @@index([accountId, departamento, criadaEm])
+  @@index([accountId, programadaPara])
+  @@index([status, producaoPrazo])
+  @@map("entregas_chefe")
+}
+
+/// Versão de uma peça do estúdio (v1, v2…): cada geração ou "Salvar versão".
+model VersaoEntrega {
+  id          String             @id @default(cuid())
+  accountId   String             @map("account_id")
+  entregaId   String             @map("entrega_id")
+  entrega     EntregaChefe       @relation(fields: [entregaId], references: [id], onDelete: Cascade)
+  numero      Int
+  /// O que mudou, em poucas palavras.
+  descricao   String             @db.VarChar(160)
+  /// GERACAO | EDICAO
+  origem      String             @default("EDICAO")
+  conteudo    Json?
+  texto       String?            @db.Text
+  comentarios ComentarioVersao[]
+  criadaEm    DateTime           @default(now()) @map("criada_em")
+
+  @@unique([entregaId, numero])
+  @@index([accountId, entregaId])
+  @@map("versoes_entrega")
+}
+
+/// Alfinete de comentário num ponto do slide (x, y de 0 a 1), por versão.
+model ComentarioVersao {
+  id        String        @id @default(cuid())
+  accountId String        @map("account_id")
+  versaoId  String        @map("versao_id")
+  versao    VersaoEntrega @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  slide     Int
+  x         Float
+  y         Float
+  texto     String        @db.VarChar(1000)
+  autor     String        @db.VarChar(80)
+  resolvido Boolean       @default(false)
+  criadoEm  DateTime      @default(now()) @map("criado_em")
+
+  @@index([accountId, versaoId])
+  @@map("comentarios_versao")
+}
+
+/// Provedores de IA aceitos para a chave do cliente.
+enum ProvedorIA {
+  ANTHROPIC
+  OPENAI
+  GOOGLE
+  DEEPSEEK
+  XAI
+  OPENROUTER
+}
+
+/// Chave de IA do cliente (cifrada com AES-256-GCM em src/lib/ia/cofre.ts).
+/// Nunca devolver chave_cifrada para a tela: só ultimos4.
+model ChaveIa {
+  id           String     @id @default(cuid())
+  accountId    String     @map("account_id")
+  account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provedor     ProvedorIA
+  chaveCifrada String     @map("chave_cifrada") @db.Text
+  ultimos4     String
+  modelo       String
+  validaEm     DateTime?  @map("valida_em")
+  criadoEm     DateTime   @default(now()) @map("criado_em")
+
+  @@unique([accountId, provedor])
+  @@map("chaves_ia")
+}
+
+/// Qual provedor/modelo cada chefe usa (Central → Conexões). Sem linha = o
+/// padrão da conta (a chave ativa). Só vale se a chave do provedor estiver
+/// validada; senão o chefe volta para o padrão.
+model ModeloChefe {
+  id        String     @id @default(cuid())
+  accountId String     @map("account_id")
+  account   Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  /// Nome do chefe (ex.: "Editora Pauta").
+  chefe     String
+  provedor  ProvedorIA
+  modelo    String
+  criadoEm  DateTime   @default(now()) @map("criado_em")
+
+  @@unique([accountId, chefe])
+  @@map("modelos_chefe")
+}
+
+enum RedeSocial {
+  INSTAGRAM
+  YOUTUBE
+  LINKEDIN
+  X
+  GOOGLE_EMPRESA
+}
+
+/// Conta de rede social do cliente, conectada colando o token. Tokens cifrados
+/// com o cofre (src/lib/ia/cofre.ts); nunca saem do servidor.
+/// YouTube: token_cifrado = API key; refresh_cifrado = token OAuth (opcional).
+model ContaConectada {
+  id             String     @id @default(cuid())
+  accountId      String     @map("account_id")
+  account        Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  rede           RedeSocial
+  tokenCifrado   String     @map("token_cifrado") @db.Text
+  refreshCifrado String?    @map("refresh_cifrado") @db.Text
+  /// Credenciais do app do cliente (JSON cifrado: clientId/clientSecret do
+  /// Google ou appId/appSecret da Meta) para renovar o token na hora de usar.
+  appCifrado     String?    @map("app_cifrado") @db.Text
+  contaExternaId String     @map("conta_externa_id")
+  nomeExibicao   String     @map("nome_exibicao")
+  expiraEm       DateTime?  @map("expira_em")
+  validaEm       DateTime?  @map("valida_em")
+  criadoEm       DateTime   @default(now()) @map("criado_em")
+
+  @@unique([accountId, rede])
+  @@index([rede, expiraEm])
+  @@map("contas_conectadas")
+}
+
+/// Estúdio › Marca › Identidade: estilo das imagens (mesmo estilo e mesmo
+/// personagem em todos os slides) e as cores/fonte das peças.
+model IdentidadeMarca {
+  id             String   @id @default(cuid())
+  accountId      String   @unique @map("account_id")
+  /// Como as imagens devem parecer (luz, enquadramento, paleta, tipo de foto).
+  estilo         String   @default("") @db.Text
+  /// Quem aparece nas imagens (sempre a mesma pessoa).
+  personagem     String   @default("") @db.Text
+  /// OPENAI | GOOGLE (null = a primeira chave de imagem validada).
+  provedorImagem String?  @map("provedor_imagem")
+  /// Imagem de referência do personagem (biblioteca).
+  referenciaUrl  String?  @map("referencia_url")
+  corFundo       String?  @map("cor_fundo")
+  corTexto       String?  @map("cor_texto")
+  corDestaque    String?  @map("cor_destaque")
+  fonte          String?
+  atualizadaEm   DateTime @updatedAt @map("atualizada_em")
+
+  @@map("identidades_marca")
+}
+
+/// Estúdio › Marca › Biblioteca de imagens (geradas e enviadas).
+model ImagemMarca {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  url       String
+  /// GERADA | ENVIADA
+  origem    String
+  prompt    String?  @db.Text
+  /// OPENAI | GOOGLE (geradas).
+  provedor  String?
+  /// Peça para a qual foi gerada (mantém o personagem entre os slides).
+  entregaId String?  @map("entrega_id")
+  criadaEm  DateTime @default(now()) @map("criada_em")
+
+  @@index([accountId, criadaEm])
+  @@index([accountId, entregaId])
+  @@map("imagens_marca")
+}
+
+/// Estúdio › Referências: posts de outros perfis que servem de inspiração.
+model ReferenciaRede {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  /// INSTAGRAM | YOUTUBE | X | LINKEDIN | TIKTOK (null = qualquer rede)
+  rede      String?
+  link      String?
+  imagem    String?
+  /// O que copiar da ideia (gancho, formato, capa…).
+  nota      String   @db.Text
+  criadaEm  DateTime @default(now()) @map("criada_em")
+
+  @@index([accountId, criadaEm])
+  @@map("referencias_rede")
+}
+
+/// CRM de conversas: um contato de WhatsApp de uma unidade.
+model ConversaWa {
+  id               String       @id @default(cuid())
+  accountId        String       @map("account_id")
+  unidadeId        String       @map("unidade_id")
+  unidade          Unidade      @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  /// Só dígitos, com 55.
+  telefone         String
+  /// JID do WhatsApp para responder (pode ser @lid).
+  jid              String?
+  nome             String?
+  clienteId        String?      @map("cliente_id")
+  /// NOVO, CONVERSANDO, AGENDOU, CLIENTE, PERDIDO.
+  etapa            String       @default("NOVO")
+  /// A IA responde esta conversa (se a unidade ligou a IA).
+  iaLigada         Boolean      @default(true) @map("ia_ligada")
+  /// A equipe respondeu: a IA espera até aqui.
+  iaPausadaAte     DateTime?    @map("ia_pausada_ate")
+  naoLidas         Int          @default(0) @map("nao_lidas")
+  ultimaMensagemEm DateTime     @default(now()) @map("ultima_mensagem_em")
+  ultimaPrevia     String?      @map("ultima_previa")
+  criadoEm         DateTime     @default(now()) @map("criado_em")
+  mensagens        MensagemWa[]
+
+  @@unique([unidadeId, telefone])
+  @@index([unidadeId, ultimaMensagemEm])
+  @@map("conversas_wa")
+}
+
+model MensagemWa {
+  id           String     @id @default(cuid())
+  conversaId   String     @map("conversa_id")
+  conversa     ConversaWa @relation(fields: [conversaId], references: [id], onDelete: Cascade)
+  /// ENTRADA (cliente), SAIDA (equipe ou IA) ou NOTA (só a equipe vê).
+  direcao      String
+  /// CLIENTE, EQUIPE ou IA.
+  autor        String
+  autorNome    String?    @map("autor_nome")
+  texto        String     @db.Text
+  /// Id da mensagem no WhatsApp, para não gravar duas vezes.
+  waId         String?    @unique @map("wa_id")
+  /// false = não saiu pelo WhatsApp (desconectado).
+  enviada      Boolean    @default(true)
+  /// AUDIO, FOTO, VIDEO, DOCUMENTO ou FIGURINHA. Texto puro = null.
+  midiaTipo    String?    @map("midia_tipo")
+  /// Arquivo guardado no servidor (pasta privada, só o painel abre).
+  midiaArquivo String?    @map("midia_arquivo")
+  midiaMime    String?    @map("midia_mime")
+  criadoEm     DateTime   @default(now()) @map("criado_em")
+
+  @@index([conversaId, criadoEm])
+  @@map("mensagens_wa")
+}
+
+/// Atendente com IA de uma unidade.
+model ConversaIaUnidade {
+  unidadeId       String   @id @map("unidade_id")
+  unidade         Unidade  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  ligada          Boolean  @default(false)
+  instrucoes      String   @default("") @db.Text
+  /// O que o dono NÃO deixa a IA fazer (agendar, remarcar, cancelar, vender, clube).
+  acoesDesligadas String[] @default([]) @map("acoes_desligadas")
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em")
+
+  @@map("conversas_ia_unidade")
+}
+
+/// WhatsApp pela API oficial da Meta (Cloud API). Com `ativo`, a unidade usa
+/// este número no lugar do QR Code. Token e chave secreta ficam cifrados.
+model WhatsappOficial {
+  unidadeId        String    @id
+  accountId        String
+  phoneNumberId    String
+  numero           String?
+  nomeVerificado   String?
+  tokenCifrado     String
+  tokenUltimos4    String
+  appSecretCifrado String
+  /// Gerado aqui: a Meta manda de volta para confirmar o webhook.
+  verifyToken      String
+  ativo            Boolean   @default(true)
+  webhookOkEm      DateTime?
+  criadoEm         DateTime  @default(now())
+  atualizadoEm     DateTime  @updatedAt
+
+  @@index([accountId])
+  @@map("whatsapp_oficial")
+}
+
+/// CRM da plataforma: o WhatsApp do dono do sistema, dividido em setores
+/// (Suporte, Financeiro, Comercial... o admin cria e renomeia).
+model SetorAtendimento {
+  id        String               @id @default(cuid())
+  nome      String
+  cor       String               @default("#2f6af7")
+  ordem     Int                  @default(0)
+  criadoEm  DateTime             @default(now()) @map("criado_em")
+  membros   SetorMembro[]
+  conversas ConversaPlataforma[]
+
+  @@map("setores_atendimento")
+}
+
+/// Quem da equipe atende o setor. Setor sem ninguém: todo mundo vê.
+model SetorMembro {
+  setorId String           @map("setor_id")
+  setor   SetorAtendimento @relation(fields: [setorId], references: [id], onDelete: Cascade)
+  userId  String           @map("user_id")
+
+  @@id([setorId, userId])
+  @@index([userId])
+  @@map("setor_membros")
+}
+
+/// Um contato no WhatsApp da plataforma.
+model ConversaPlataforma {
+  id               String               @id @default(cuid())
+  /// Só dígitos, com 55.
+  telefone         String               @unique
+  jid              String?
+  nome             String?
+  /// Sem setor = Entrada: ainda ninguém encaminhou.
+  setorId          String?              @map("setor_id")
+  setor            SetorAtendimento?    @relation(fields: [setorId], references: [id], onDelete: SetNull)
+  /// Quem pegou a conversa (userId).
+  responsavelId    String?              @map("responsavel_id")
+  responsavelNome  String?              @map("responsavel_nome")
+  /// ABERTA ou RESOLVIDA. Mensagem nova do contato reabre.
+  status           String               @default("ABERTA")
+  naoLidas         Int                  @default(0) @map("nao_lidas")
+  ultimaMensagemEm DateTime             @default(now()) @map("ultima_mensagem_em")
+  ultimaPrevia     String?              @map("ultima_previa")
+  criadoEm         DateTime             @default(now()) @map("criado_em")
+  mensagens        MensagemPlataforma[]
+
+  @@index([setorId, ultimaMensagemEm])
+  @@index([ultimaMensagemEm])
+  @@map("conversas_plataforma")
+}
+
+model MensagemPlataforma {
+  id           String             @id @default(cuid())
+  conversaId   String             @map("conversa_id")
+  conversa     ConversaPlataforma @relation(fields: [conversaId], references: [id], onDelete: Cascade)
+  /// ENTRADA (contato), SAIDA (equipe), NOTA (só a equipe vê) ou EVENTO (transferência etc.).
+  direcao      String
+  autorNome    String?            @map("autor_nome")
+  texto        String             @db.Text
+  waId         String?            @unique @map("wa_id")
+  enviada      Boolean            @default(true)
+  midiaTipo    String?            @map("midia_tipo")
+  midiaArquivo String?            @map("midia_arquivo")
+  midiaMime    String?            @map("midia_mime")
+  criadoEm     DateTime           @default(now()) @map("criado_em")
+
+  @@index([conversaId, criadoEm])
+  @@map("mensagens_plataforma")
+}
+
+

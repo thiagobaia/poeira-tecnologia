@@ -1,0 +1,446 @@
+/* Login da Poeira Tecnologia: fotos reais de um lado, formulário claro do outro (tinta + papel + coral). */
+
+.lg {
+  --ink: #0e0d0c;
+  --paper: #f4f1ea;
+  --card: #ffffff;
+  --texto: #14120f;
+  --texto-2: #3f3a34;
+  --linha: rgba(20, 18, 15, 0.16);
+  --hot: color-mix(in srgb, #1F5C3F 48%, #fff);
+  --hot-ink: #1F5C3F;
+
+  display: grid;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--texto);
+  font-family: var(--font-source-sans), system-ui, sans-serif;
+}
+
+@media (min-width: 960px) {
+  .lg {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+/* ─── Lado das fotos ─── */
+
+.lg__fotos {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 200px;
+}
+
+.lg__mosaico {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.lg__foto {
+  position: relative;
+  overflow: hidden;
+}
+
+.lg__foto img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.lg__fotos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 70% 60% at 0% 100%, rgba(255, 122, 77, 0.3), transparent 70%),
+    linear-gradient(180deg, rgba(14, 13, 12, 0.35) 0%, rgba(14, 13, 12, 0.92) 78%);
+}
+
+.lg__fotos-texto {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .lg__mosaico {
+    grid-template-rows: 1fr;
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .lg__fotos {
+    display: flex;
+    align-items: flex-end;
+    min-height: 100dvh;
+    padding: 56px;
+  }
+
+  .lg__fotos-texto {
+    display: grid;
+    gap: 18px;
+    max-width: 520px;
+    animation: lg-entra 0.6s 0.1s ease-out both;
+  }
+}
+
+.lg__eyebrow {
+  margin: 0;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hot);
+}
+
+.lg__frase {
+  margin: 0;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: clamp(2rem, 3.2vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lg__frase span {
+  color: var(--hot);
+}
+
+.lg__provas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lg__provas li {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.22);
+  background: rgba(14, 13, 12, 0.45);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ─── Lado do formulário ─── */
+
+.lg__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px 16px 32px;
+}
+
+@media (min-width: 640px) {
+  .lg__painel {
+    padding: 32px 40px 40px;
+  }
+}
+
+.lg__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lg__logo img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.lg__voltar {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.lg__voltar:hover {
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lg__caixa {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.lg__entra {
+  display: grid;
+  gap: 10px;
+  animation: lg-entra 0.45s ease-out both;
+}
+
+.lg__titulo {
+  margin: 0;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.lg__sub {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.lg__form {
+  display: grid;
+  gap: 18px;
+}
+
+.lg__rotulo {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lg__rotulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lg .lg__campo {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1.5px solid var(--linha);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.lg .lg__campo::placeholder {
+  color: #8a837a;
+}
+
+.lg .lg__campo:focus {
+  outline: none;
+  border-color: var(--hot-ink);
+  box-shadow: 0 0 0 4px rgba(255, 122, 77, 0.22);
+}
+
+.lg .lg__campo[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.lg__erro {
+  font-size: 0.9375rem;
+  color: #b42318;
+}
+
+.lg__captcha {
+  display: flex;
+  justify-content: center;
+}
+
+.lg__captcha:empty {
+  display: none;
+}
+
+.lg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hot);
+  color: #1a0b04;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.lg__btn:hover:not(:disabled) {
+  background: color-mix(in srgb, #1F5C3F 36%, #fff);
+}
+
+.lg__btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.lg__btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.lg__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hot-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.lg__voltar-login {
+  justify-self: start;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+.lg__rodape {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--texto-2);
+}
+
+.lg__seguro {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--texto-2);
+}
+
+.lg :is(a, button, input):focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+}
+
+@keyframes lg-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Abas Entrar / Criar conta. */
+.lg__abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 28px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #e9e4d9;
+}
+
+.lg__aba {
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-2);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lg__aba[aria-selected="true"] {
+  background: var(--card);
+  color: var(--texto);
+  box-shadow: 0 6px 18px -10px rgba(20, 18, 15, 0.45);
+}
+
+/* Atalhos de segmento na aba Criar conta. */
+.lg__negocios {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.lg__negocio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1.5px solid var(--linha);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--texto);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.lg__negocio:hover {
+  border-color: var(--hot-ink);
+}
+
+.lg__negocio-foto {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.lg__negocio-foto img {
+  object-fit: cover;
+}
+
+.lg__negocio strong {
+  display: block;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1.125rem;
+}
+
+.lg__negocio span span {
+  font-size: 0.9375rem;
+  color: var(--texto-2);
+}
+
+.lg__seta {
+  margin-left: auto;
+  padding-right: 6px;
+  font-size: 1.25rem;
+  color: var(--hot-ink);
+}
+
+.lg__ou {
+  margin: 18px 0 4px;
+  font-size: 0.9375rem;
+  color: var(--texto-2);
+}

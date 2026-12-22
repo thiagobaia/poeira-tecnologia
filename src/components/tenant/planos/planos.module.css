@@ -1,0 +1,124 @@
+.wrapper {
+  --card: var(--surface);
+  /* Destaque neutro: botões principais usam .btn-primary (cor do nicho). */
+  --primary: var(--foreground);
+  --muted-foreground: var(--muted);
+  --planos-success: var(--status-confirmado);
+  --planos-warning: var(--status-aguardando);
+  --planos-danger: var(--error);
+  --planos-info: var(--accent);
+}
+
+.overlay {
+  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.inputWithIcon {
+  padding-left: 2.5rem;
+}
+
+.tabActive {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+
+.tabInactive {
+  background: transparent;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+
+.tabInactive:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, var(--card));
+  color: var(--foreground);
+}
+
+.kpiChip {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.gatilhoCard {
+  background: var(--card);
+  min-width: 280px;
+  flex-shrink: 0;
+}
+
+.gatilhoScroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.planoCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.assinaturaCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.sectionDivider {
+  border-top: 1px solid var(--border);
+}
+
+.zebraRow:nth-child(even) {
+  background: color-mix(in srgb, var(--foreground) 3%, var(--card));
+}
+
+.badgeAtiva {
+  background: color-mix(in srgb, var(--planos-success) 18%, var(--card));
+  color: var(--planos-success);
+  border: 1px solid color-mix(in srgb, var(--planos-success) 35%, var(--border));
+}
+
+.badgeVencida {
+  background: color-mix(in srgb, var(--planos-danger) 15%, var(--card));
+  color: var(--planos-danger);
+  border: 1px solid color-mix(in srgb, var(--planos-danger) 35%, var(--border));
+}
+
+.badgeCancelada {
+  background: color-mix(in srgb, var(--muted-foreground) 15%, var(--card));
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+}
+
+.badgePendente {
+  background: color-mix(in srgb, var(--planos-warning) 18%, var(--card));
+  color: var(--planos-warning);
+  border: 1px solid color-mix(in srgb, var(--planos-warning) 35%, var(--border));
+}
+
+.duracaoChip {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+}

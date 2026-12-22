@@ -1,0 +1,51 @@
+/* Prestige: branco, uma faixa lisa na cor e a figura de pé atravessando as duas. Muito respiro. */
+.root { --papel: #fff; --tinta: color-mix(in oklab, var(--cor) 34%, #0f0807); --cartao: color-mix(in oklab, var(--cor) 7%, #f7f5f3); --raio: 2px; --raio-p: 2px; --peso: 400; --aperto: -0.045em; --sombra: none; --borda: clamp(10px, 1.2vw, 18px); --vao: clamp(112px, 13vw, 208px); }
+.root .botao { background: var(--tinta); color: #fff; }
+.root .planos .botao { background: var(--papel); color: var(--tinta); }
+.servicos { gap: 24px; }
+.servicos button, .servicos button:not([data-foto]) { min-height: 0; padding: 0 0 32px; overflow: hidden; background: var(--cartao); color: var(--tinta); }
+.servicos button:not([data-foto]) { padding: 48px 24px; }
+.servicos button:hover { transform: none; }
+.janela { height: 440px; margin-bottom: 28px; border-radius: 0; }
+.servicos b { font-size: clamp(32px, 3vw, 46px); }
+.escura { background: none; color: inherit; margin-top: 0; padding-bottom: 0; }
+.mural { gap: 24px; margin-inline: 0; }
+.retrato { aspect-ratio: 0.78; border-radius: 2px; }
+.placa { width: 100%; margin: 0; padding: 22px 0 0; background: none; }
+.placa b { font-size: 32px; }
+.naCor { margin-inline: var(--borda); background: var(--cartao); color: var(--tinta); padding-inline: max(20px, calc((100% - 1240px) / 2)); }
+.planos li { background: var(--tinta); color: #fff; }
+.falas blockquote { font: 400 clamp(23px, 2.1vw, 31px) / 1.3 var(--letreiro); }
+.falas figure { background: var(--cartao); }
+.quadro { background: var(--cartao); }
+.faq details { background: var(--cartao); }
+@media (max-width: 700px) {
+  .servicos { gap: 10px; }
+  .janela { height: 280px; }
+  .mural { gap: 8px; }
+}
+.root .rodape .botao { background: var(--papel); color: var(--tinta); }
+/* ---- topo e figuras ---- */
+.abre { --col: 60vw; --area: 40vw; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr); height: clamp(660px, calc(100svh - 84px), 920px); }
+.abre::before { content: ""; grid-column: 1 / -1; grid-row: 2; background: var(--cor); }
+.topo h1 { grid-column: 1; grid-row: 1; align-self: center; padding: 0 24px 0 var(--borda); line-height: 0.95; }
+.figuras { grid-column: 2; grid-row: 1 / 3; width: min(92%, 640px); margin: 0 auto; }
+.figuras .figura::before { display: none; }
+.figuras .figura[data-tipo="foto"] { margin: 0 0 40px; }
+.chamada { position: static; grid-column: 1; grid-row: 2; z-index: 2; padding: 40px 24px 0 var(--borda); color: var(--sobre-cor); }
+.chamada > * { position: relative; }
+.chamada .frase { font: 400 clamp(24px, 2.2vw, 34px) / 1.2 var(--letreiro); }
+.chamada .botoes { margin-top: 20px; }
+.topo .abre .fichas { grid-column: 1; grid-row: 2; align-self: end; padding: 0 24px 32px var(--borda); color: var(--sobre-cor); }
+.sobre .figura::before { inset: 20% 12% 0; }
+.naCor .figura { --forma-cor: var(--cor); }
+.naCor .figura::before { inset: 20% 12% 0; }
+.naCor { padding-inline: max(24px, calc((100% - 1240px) / 2)); }
+@media (max-width: 900px) {
+  .abre { height: auto; padding-top: 16px; }
+  .abre::before { position: absolute; left: 0; right: 0; bottom: 0; height: 66vw; }
+  .topo h1 { padding: 0 20px; align-self: auto; }
+  .chamada { padding: 0 20px; color: inherit; }
+  .figuras { margin-top: 28px; }
+  .topo .abre .fichas { width: 100%; padding: 20px 8px; background: var(--tinta); color: #fff; }
+}

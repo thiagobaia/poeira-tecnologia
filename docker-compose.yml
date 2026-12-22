@@ -1,0 +1,66 @@
+# No seu computador:  docker compose up -d            → http://localhost:3000
+# Numa VPS:           DOMINIO=seudominio.com.br docker compose --profile https up -d
+# (aponte antes dois registros A para o IP da VPS:  @  e  *)
+# A senha do admin aparece uma vez em:  docker compose logs sistema
+services:
+  banco:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sistema
+      POSTGRES_DB: sistema
+      # O banco só existe na rede interna do Docker: nada de fora chega nele.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - banco:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sistema"]
+      interval: 5s
+      retries: 20
+
+  sistema:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+      PORTA: ${PORTA:-3000}
+      BANCO_URL: postgresql://sistema@banco:5432/sistema
+      TZ: America/Sao_Paulo
+    volumes:
+      - dados:/app/dados
+      - uploads:/app/public/uploads
+      - montado:/app/.next
+      # Só para ler o .env que veio da montagem (chaves e senha do admin).
+      - .:/origem:ro
+    ports:
+      - "127.0.0.1:${PORTA:-3000}:3000"
+    networks: [interna, web]
+
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [sistema]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    networks: [web]
+
+volumes:
+  banco:
+  dados:
+  uploads:
+  montado:
+  certificados:
+
+networks:
+  interna:
+    internal: true
+  web:

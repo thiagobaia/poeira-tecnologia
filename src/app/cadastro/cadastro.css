@@ -1,0 +1,36 @@
+/*
+ * O Começar com a cara da one page: a mesma foto de fundo e a cor da marca
+ * (o gerador grava --marca-cadastro no fim deste arquivo), não o laranja padrão.
+ */
+.nh.nh-cadastro.nh-cadastro {
+  --hot: var(--marca-cadastro, #0f766e);
+  /* Texto na cor da marca sobre o fundo escuro: clareado para ler bem. */
+  --hot-texto: color-mix(in srgb, var(--hot) 45%, #fff);
+}
+.nh.nh-cadastro.nh-cadastro .nh-hero {
+  background:
+    linear-gradient(90deg, rgb(12 12 14 / 0.86) 0%, rgb(12 12 14 / 0.6) 50%, rgb(12 12 14 / 0.2) 100%),
+    #161311 url(/inicio/fundo-topo.webp) 30% bottom / cover no-repeat;
+}
+.nh.nh-cadastro.nh-cadastro .nh-hero__eyebrow,
+.nh.nh-cadastro.nh-cadastro .nh-destaque,
+.nh.nh-cadastro.nh-cadastro .nh-empenho {
+  color: var(--hot-texto);
+}
+.nh.nh-cadastro.nh-cadastro .nh-btn {
+  background: var(--hot);
+  color: #fff;
+}
+.nh.nh-cadastro.nh-cadastro .nh-btn:hover {
+  background: var(--hot);
+  filter: brightness(1.12);
+}
+.nh.nh-cadastro.nh-cadastro .nh-nicho[data-marcado] {
+  border-color: var(--hot-texto);
+  background: color-mix(in srgb, var(--hot) 22%, transparent);
+}
+.nh.nh-cadastro.nh-cadastro .nh-pv {
+  --pv-acento: var(--hot);
+  --pv-acento-fg: #fff;
+}
+.nh-cadastro { --marca-cadastro: #1F5C3F; }

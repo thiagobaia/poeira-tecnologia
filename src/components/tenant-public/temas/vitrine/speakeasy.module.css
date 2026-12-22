@@ -1,0 +1,57 @@
+/* Speakeasy: escuro do começo ao fim, porta em arco com contornos finos; o cardápio é só letra. */
+.root { --papel: color-mix(in oklab, var(--cor) 7%, #0a0807); --tinta: #f3ebdc; --cartao: color-mix(in oklab, var(--cor) 13%, #120e0b); --raio: 4px; --raio-p: 4px; --peso: 400; --aperto: -0.035em; --sombra: none; --vao: clamp(96px, 11vw, 176px); }
+.root .naCor .botao { background: var(--cor); color: var(--sobre-cor); }
+.servicos { display: grid; gap: 0; max-width: 900px; margin-inline: auto; }
+.servicos button, .servicos button:not([data-foto]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 32px; min-height: 0; padding: 20px 0; border-bottom: 1px solid color-mix(in srgb, var(--tinta) 24%, transparent); border-radius: 0; background: none; color: inherit; text-align: left; transition: color 0.2s; }
+.servicos button:hover { transform: none; color: var(--cor); }
+.janela { display: none; }
+.servicos b { font-size: clamp(32px, 4vw, 56px); line-height: 1; }
+.descricao { grid-column: 1; grid-row: 2; max-width: 54ch; margin: 4px 0 0; }
+.preco { grid-column: 2; grid-row: 1; gap: 14px; margin: 0; }
+.preco strong { font: 400 clamp(28px, 3vw, 42px) / 1 var(--letreiro); }
+.preco strong + span { order: -1; }
+.escura { margin-top: 0; background: none; color: inherit; }
+.mural, .mural[data-poucos] { display: flex; gap: 16px; padding: 0 var(--borda) 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-color: var(--cor) transparent; }
+.mural li, .mural[data-poucos] li { flex: 0 0 min(420px, 76vw); height: min(560px, 101vw); scroll-snap-align: center; }
+.escura { padding-bottom: 0; }
+.retrato { border-radius: 4px; }
+.placa { width: 100%; margin: 0; background: none; }
+.placa b { font-size: 34px; }
+.naCor { background: var(--cartao); color: inherit; }
+.planos li { background: var(--papel); color: inherit; }
+.falas figure { background: none; padding-block: 0; }
+.falas blockquote { font: 400 clamp(28px, 2.6vw, 38px) / 1.18 var(--letreiro); }
+.estrelas { color: var(--cor); }
+.rodape { background: var(--cartao); color: inherit; margin-top: var(--vao); }
+.escura { padding-inline: 0; }
+@supports (color: oklch(from red l c h)) {
+  .root { --luz: oklch(from var(--cor) max(l, 0.72) c h); }
+  .root .botao, .root .naCor .botao, .root .planos .botao { background: var(--luz); color: oklch(from var(--luz) 0.16 0.02 h); }
+  .estrelas, .servicos button:hover b { color: var(--luz); }
+}
+/* ---- topo e figuras ---- */
+.abre { --col: 92vw; --area: 31vw; grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 8px var(--borda) 0; height: clamp(660px, calc(100svh - 84px), 920px); }
+.topo h1 { grid-column: 1 / -1; line-height: 0.9; }
+.figuras { grid-column: 2; grid-row: 2; margin-top: 56px; }
+.figuras .figura { --forma: 260px 260px 0 0; }
+.figuras .figura::before { inset: 6% 0 0; box-shadow: 0 0 0 14px var(--papel), 0 0 0 15px var(--cor), 0 0 0 30px var(--papel), 0 0 0 31px var(--cor); }
+.figuras .figura[data-tipo="arte"] img { width: 116%; max-width: none; margin-inline: -8%; flex: none; }
+.chamada { grid-column: 1; grid-row: 2; align-self: center; padding-right: 56px; }
+.chamada .frase { font: 400 clamp(28px, 2.6vw, 42px) / 1.1 var(--letreiro); }
+.chamada .botoes { margin-top: 28px; }
+.topo .abre .fichas { grid-column: 3; grid-row: 2; align-self: center; flex-direction: column; gap: 28px; padding-left: 56px; }
+.topo .abre .fichas li { flex: none; }
+.topo .abre .fichas strong { font-size: clamp(30px, 2.7vw, 42px); }
+.sobre .figura { --forma: 999px 999px 0 0; }
+.sobre .figura::before { inset: 16% 10% 0; }
+.root .rodape { margin-top: var(--vao); }
+@media (max-width: 900px) {
+  .abre { height: auto; padding: 12px 0 0; }
+  .chamada { order: 2; align-self: auto; padding: 0 20px; }
+  .chamada .botoes { margin-top: 18px; }
+  .chamada .frase { font-size: 24px; }
+  .figuras { order: 3; width: calc(100% - 104px); height: 112vw; margin: 44px auto 0; }
+  .topo .abre .fichas li { flex: 1; }
+  .topo .abre .fichas { flex-direction: row; gap: 0; width: 100%; padding: 22px 8px; background: var(--cartao); }
+  .topo .abre .fichas strong { font-size: 24px; }
+}

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de instalação · Poeira Tecnologia</title>
+<style>
+  :root { --marca: #1F5C3F; --tinta: #111418; --suave: #5b6270; --linha: #e6e8ec; --fundo: #f4f5f7; --cartao: #fff; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
+  a { color: var(--marca); }
+  .tudo { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav { position: sticky; top: 24px; align-self: start; background: var(--cartao); border-radius: 22px; padding: 18px; }
+  nav b { display: block; font-size: 15px; margin: 0 8px 10px; }
+  nav a { display: block; padding: 7px 10px; border-radius: 999px; color: var(--suave); text-decoration: none; font-size: 14px; }
+  nav a:hover { background: var(--fundo); color: var(--tinta); }
+  nav small { display: block; margin: 14px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  main { min-width: 0; }
+  td code { word-break: break-all; }
+  header { background: var(--tinta); color: #fff; border-radius: 28px; padding: 36px; margin-bottom: 24px; position: relative; overflow: hidden; }
+  header::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: var(--marca); opacity: .55; filter: blur(10px); }
+  header h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 10px; position: relative; }
+  header p { margin: 0; color: rgba(255,255,255,.72); max-width: 560px; position: relative; }
+  section { background: var(--cartao); border-radius: 22px; padding: 28px; margin-bottom: 16px; }
+  h2 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 6px; }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  .sub { color: var(--suave); margin: 0 0 18px; }
+  .caminhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .caminho { border: 1px solid var(--linha); border-radius: 18px; padding: 18px; text-decoration: none; color: inherit; }
+  .caminho:hover { border-color: var(--marca); }
+  .caminho b { display: block; margin-bottom: 4px; }
+  .caminho span { color: var(--suave); font-size: 14px; }
+  .selo { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--marca) 14%, transparent); color: var(--marca); margin-bottom: 8px; }
+  ol.passos { counter-reset: p; list-style: none; padding: 0; margin: 0; }
+  ol.passos > li { counter-increment: p; position: relative; padding: 0 0 18px 48px; }
+  ol.passos > li::before { content: counter(p); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--marca); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .cmd { display: flex; align-items: center; gap: 8px; background: var(--fundo); border-radius: 14px; padding: 6px 6px 6px 16px; margin: 8px 0; }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: pre; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 6px 0; }
+  .cmd button { border: 0; border-radius: 999px; background: var(--cartao); padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  .abas { display: inline-flex; gap: 4px; background: var(--fundo); border-radius: 999px; padding: 4px; margin: 4px 0 14px; }
+  .abas button { border: 0; background: none; border-radius: 999px; padding: 7px 16px; font: 500 14px system-ui, sans-serif; color: var(--suave); cursor: pointer; }
+  .abas button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  [data-so] { display: none; }
+  body[data-os="windows"] [data-so~="windows"], body[data-os="mac"] [data-so~="mac"], body[data-os="linux"] [data-so~="linux"] { display: block; }
+  .nota { border-left: 3px solid var(--marca); background: color-mix(in srgb, var(--marca) 7%, transparent); border-radius: 0 14px 14px 0; padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .fluxo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--fundo); border-radius: 18px; padding: 14px; margin: 6px 0 8px; }
+  .fluxo div { background: var(--cartao); border-radius: 14px; padding: 10px 14px; flex: 1 1 150px; }
+  .fluxo div:last-child { background: var(--marca); color: #fff; }
+  .fluxo div:last-child small { color: rgba(255,255,255,.75); }
+  .fluxo small { display: block; font-size: 12px; color: var(--suave); }
+  .fluxo b { font-size: 14px; word-break: break-word; }
+  .fluxo span { color: var(--suave); }
+  details { border: 1px solid var(--linha); border-radius: 16px; padding: 0 18px; margin-bottom: 8px; }
+  details[open] { padding-bottom: 14px; }
+  summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::after { content: "+"; color: var(--suave); font-weight: 400; }
+  details[open] summary::after { content: "–"; }
+  details:target { border-color: var(--marca); }
+  .erro { font: 13px ui-monospace, Menlo, Consolas, monospace; color: #b42318; background: #fef3f2; border-radius: 10px; padding: 6px 10px; display: inline-block; margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  th { font-size: 13px; color: var(--suave); font-weight: 500; }
+  @media (max-width: 860px) {
+    .tudo { grid-template-columns: 1fr; gap: 14px; padding: 12px 12px 64px; }
+    nav { position: sticky; top: 8px; z-index: 2; display: flex; gap: 4px; overflow-x: auto; padding: 6px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.06); scrollbar-width: none; }
+    nav b, nav small { display: none; }
+    .fluxo { flex-direction: column; align-items: stretch; } .fluxo div { flex: none; } .fluxo span { align-self: center; transform: rotate(90deg); }
+    nav a { white-space: nowrap; flex: none; }
+    html { scroll-padding-top: 72px; }
+    table, tbody { display: block; } tr { display: grid; grid-template-columns: 1fr; padding: 8px 0; border-bottom: 1px solid var(--linha); } td, th { border: 0; padding: 2px 0; } th { display: none; }
+    .caminhos { grid-template-columns: 1fr; }
+    section, header { padding: 22px; }
+  }
+</style>
+</head>
+<body data-os="windows">
+<div class="tudo">
+<nav aria-label="Partes do guia">
+  <b>Poeira Tecnologia</b>
+  <a href="#comecar">Antes de começar</a>
+  <small>Caminhos</small>
+  <a href="#assistente">Assistente (o mais fácil)</a>
+  <a href="#computador">Testar no computador</a>
+  <a href="#docker">Docker</a>
+  <a href="#vps">VPS</a>
+  <small>Depois</small>
+  <a href="#chaves">Chaves</a>
+  <a href="#dominio">Seu domínio</a>
+  <a href="#proteger">Proteger com o Cloudflare</a>
+  <a href="#dominios-clientes">Domínio dos clientes</a>
+  <a href="#cloudflare">Cloudflare for SaaS</a>
+  <a href="#atualizar">Atualizar para a versão nova</a>
+  <a href="#erros">Deu erro?</a>
+</nav>
+
+<main>
+<header>
+  <h1>Do zip ao sistema no ar.</h1>
+  <p>Tudo o que precisa para instalar a plataforma Poeira Tecnologia: no seu computador, com Docker ou na sua VPS. O assistente confere a máquina e resolve o que der sozinho.</p>
+</header>
+
+<section id="comecar">
+  <h2>Antes de começar</h2>
+  <p class="sub">Escolha o seu sistema para ver os comandos certos.</p>
+  <div class="abas" role="group" aria-label="Seu sistema">
+    <button type="button" data-os-botao="windows" aria-pressed="true">Windows</button>
+    <button type="button" data-os-botao="mac" aria-pressed="false">Mac</button>
+    <button type="button" data-os-botao="linux" aria-pressed="false">Linux</button>
+  </div>
+  <table>
+    <tr><th>Precisa</th><th>Por quê</th></tr>
+    <tr><td>Node 22 ou mais novo</td><td>Roda o sistema. Se faltar ou for antigo, o assistente instala.</td></tr>
+    <tr><td>5 GB livres e 8 GB de memória</td><td>As dependências e a montagem do sistema. Com 4 GB funciona, só demora mais.</td></tr>
+    <tr><td>Docker <i>(só no caminho Docker)</i></td><td>Sobe o sistema, o banco e o HTTPS juntos.</td></tr>
+    <tr><td>Uma VPS Ubuntu 24.04 <i>(só para o caminho VPS)</i></td><td>Onde o sistema fica no ar para os seus clientes. 4 GB de RAM.</td></tr>
+  </table>
+  <div class="nota" data-so="windows">Descompacte o zip numa pasta simples, como <b>C:\sistemas\poeira-tecnologia</b>. Fora do OneDrive e da Área de Trabalho sincronizada: elas travam a instalação.</div>
+  <div class="nota" data-so="mac linux">Descompacte o zip numa pasta dentro da sua pasta de usuário, por exemplo <b>~/sistemas/poeira-tecnologia</b>. Fora do iCloud Drive.</div>
+</section>
+
+<section id="assistente">
+  <span class="selo">Recomendado</span>
+  <h2>O instalador</h2>
+  <p class="sub">Ele confere a máquina, instala o que faltar e abre no navegador. Nenhuma chave é obrigatória para instalar.</p>
+  <div data-so="windows">
+    <ol class="passos">
+      <li>Abra a pasta do sistema.</li>
+      <li>Dê dois cliques em <b>instalar.cmd</b>. Se o Windows mostrar "O Windows protegeu o computador", clique em <b>Mais informações → Executar assim mesmo</b>.</li>
+      <li>O navegador abre sozinho. Escolha <b>Ver no meu computador</b> ou <b>Colocar no ar</b> e acompanhe.</li>
+    </ol>
+  </div>
+  <div data-so="mac linux">
+    <ol class="passos">
+      <li>Abra o Terminal dentro da pasta do sistema<span data-so="mac"> (no Finder: clique com o botão direito na pasta → Novo Terminal na Pasta)</span>.</li>
+      <li>Rode:<div class="cmd"><code>bash instalar.sh</code><button type="button">Copiar</button></div></li>
+      <li>O navegador abre sozinho. Escolha <b>Ver no meu computador</b> ou <b>Colocar no ar</b> e acompanhe.</li>
+    </ol>
+  </div>
+  <div class="nota">Se algo parar, ele diz o que aconteceu, como resolver e guarda tudo em <b>instalacao.log</b>, sem senhas nem chaves. Mande esse arquivo no suporte.</div>
+</section>
+
+<section id="computador">
+  <h2>Testar no seu computador</h2>
+  <p class="sub">Para ver tudo funcionando antes de subir. O banco vem junto: não precisa instalar Postgres.</p>
+  <ol class="passos">
+    <li>Na pasta do sistema, rode:<div class="cmd"><code>node testar.mjs</code><button type="button">Copiar</button></div>A primeira vez baixa as dependências (alguns minutos).</li>
+    <li>No fim aparecem o endereço, o e-mail e a <b>senha do admin</b>. Guarde a senha: ela só aparece uma vez.</li>
+    <li>Abra <b>http://localhost:3000/admin</b>. Para parar: <b>Ctrl+C</b>. Para voltar depois, rode o mesmo comando: os dados ficam.</li>
+  </ol>
+</section>
+
+<section id="docker">
+  <h2>Docker</h2>
+  <p class="sub">Sistema, banco, tarefas agendadas e HTTPS em contêineres. Serve no computador e em qualquer VPS Linux.</p>
+  <h3>1. Instalar o Docker</h3>
+  <div data-so="windows"><div class="cmd"><code>winget install Docker.DockerDesktop</code><button type="button">Copiar</button></div>Reinicie o computador e abra o Docker Desktop até aparecer <b>Engine running</b>.</div>
+  <div data-so="mac">Baixe o Docker Desktop em docker.com e abra até ficar verde. Ou, pelo Homebrew:<div class="cmd"><code>brew install colima docker docker-compose && colima start</code><button type="button">Copiar</button></div></div>
+  <div data-so="linux"><div class="cmd"><code>curl -fsSL https://get.docker.com | sudo sh</code><button type="button">Copiar</button></div></div>
+  <h3>2. No seu computador</h3>
+  <div class="cmd"><code>docker compose up -d</code><button type="button">Copiar</button></div>
+  <p>Na primeira vez ele monta o sistema (5 a 10 minutos). Acompanhe e pegue a senha do admin com:</p>
+  <div class="cmd"><code>docker compose logs -f sistema</code><button type="button">Copiar</button></div>
+  <p>Quando aparecer <b>Pronto: http://localhost:3000</b>, abra no navegador.</p>
+  <h3>3. Numa VPS</h3>
+  <p>Aponte no seu domínio dois registros A para o IP da VPS (<b>@</b> e <b>*</b>), envie a pasta para a VPS e rode lá dentro:</p>
+  <div class="cmd"><code>DOMINIO=poeira.tech docker compose --profile https up -d</code><button type="button">Copiar</button></div>
+  <p>O HTTPS sai sozinho, para o seu domínio e para os subdomínios dos seus clientes.</p>
+  <h3>Comandos do dia a dia</h3>
+  <table>
+    <tr><td><code>docker compose ps</code></td><td>O que está rodando</td></tr>
+    <tr><td><code>docker compose logs -f sistema</code></td><td>Ver o que o sistema está fazendo</td></tr>
+    <tr><td><code>docker compose restart sistema</code></td><td>Reiniciar (depois de trocar as chaves)</td></tr>
+    <tr><td><code>docker compose down</code></td><td>Parar. Os dados ficam guardados nos volumes.</td></tr>
+  </table>
+</section>
+
+<section id="vps">
+  <h2>VPS (Ubuntu 24.04)</h2>
+  <p class="sub">Sem Docker: o instalador coloca Node, Postgres e HTTPS direto na VPS.</p>
+  <ol class="passos">
+    <li>No painel do seu domínio, crie dois registros <b>A</b> apontando para o IP da VPS: <b>@</b> e <b>*</b>.</li>
+    <li>Do seu computador, na pasta do sistema:<div class="cmd"><code>node subir.mjs IP-DA-VPS</code><button type="button">Copiar</button></div>Ele envia tudo e instala. Se a VPS só aceitar senha, ele pede a senha.</li>
+    <li>Prefere fazer de dentro da VPS? Envie a pasta e rode:<div class="cmd"><code>sudo bash instalar-vps.sh poeira.tech</code><button type="button">Copiar</button></div></li>
+  </ol>
+</section>
+
+<section id="chaves">
+  <h2>Chaves</h2>
+  <p class="sub">No seu admin, abra <b>Conexões</b>. Cada chave tem o passo a passo, é testada na hora e vale sem reiniciar.</p>
+  <p>Prefere o terminal? Use o comando e reinicie depois.</p>
+  <div class="cmd"><code>node configurar.mjs</code><button type="button">Copiar</button></div>
+  <table>
+    <tr><th>Para</th><th>Onde pegar</th></tr>
+    <tr><td>Cobrar seus clientes</td><td>Mercado Pago → Suas integrações → Credenciais de produção</td></tr>
+    <tr><td>Enviar e-mail</td><td>resend.com → API Keys</td></tr>
+    <tr><td>IA no painel (opcional)</td><td>console.anthropic.com → API Keys</td></tr>
+    <tr><td>Login sem robôs</td><td>hcaptcha.com → Sites</td></tr>
+  </table>
+  <div class="nota">No Docker, depois de trocar as chaves: <code>docker compose restart sistema</code>. Na VPS: rode o instalador de novo, ele só aplica o que mudou.</div>
+</section>
+
+<section id="dominio">
+  <h2>Seu domínio</h2>
+  <p class="sub">Dois registros no painel onde você comprou o domínio (Registro.br, GoDaddy, Hostinger, Cloudflare…) e o resto é automático.</p>
+  <table>
+    <tr><th>Tipo</th><th>Nome</th><th>Valor</th></tr>
+    <tr><td>A</td><td><b>@</b></td><td>IP da sua VPS</td></tr>
+    <tr><td>A</td><td><b>*</b></td><td>IP da sua VPS</td></tr>
+  </table>
+  <p>Com isso funcionam o seu site (<b>poeira.tech</b>), o seu admin e o endereço de cada cliente (<b>barbearia-do-ze.poeira.tech</b>), todos com HTTPS. O DNS leva de minutos a algumas horas para propagar; o HTTPS espera sozinho.</p>
+</section>
+
+<section id="proteger">
+  <h2>Proteger o site com o Cloudflare</h2>
+  <p class="sub">Grátis. Segura ataque, esconde o IP da VPS e deixa o site mais rápido. Faça depois que o site já abriu com HTTPS.</p>
+  <ol class="passos">
+    <li>Crie a conta em cloudflare.com, adicione <b>poeira.tech</b> e escolha o plano <b>Free</b>.</li>
+    <li>Ele mostra dois nameservers. Troque os do seu domínio por eles, no site onde você comprou.</li>
+    <li>Em <b>DNS</b>, confira os registros <b>@</b> e <b>*</b> com o IP da VPS e a nuvem <b>laranja</b>.</li>
+    <li>Em <b>SSL/TLS</b>, escolha <b>Completo</b> (Full). No Flexível o site entra em looping.</li>
+    <li>No seu admin, em <b>Conexões → Proteger o site contra ataques</b>, clique em conferir.</li>
+  </ol>
+</section>
+
+<section id="dominios-clientes">
+  <h2>Domínio próprio dos seus clientes</h2>
+  <p class="sub">O cliente que quiser usar o endereço dele (ex.: <b>barbeariadoze.com.br</b>) conecta pelo painel dele, na aba Domínio. Vem nos planos com domínio próprio (o mais alto já inclui) ou como pacote avulso.</p>
+  <div class="fluxo" aria-label="Caminho do domínio">
+    <div><small>O cliente digita</small><b>barbeariadoze.com.br</b></div>
+    <span aria-hidden="true">→</span>
+    <div><small>aponta (CNAME) para</small><b>fallback.poeira.tech</b></div>
+    <span aria-hidden="true">→</span>
+    <div><small>que cai na</small><b>sua VPS</b></div>
+    <span aria-hidden="true">→</span>
+    <div><small>que abre</small><b>o site dele, com HTTPS</b></div>
+  </div>
+  <h3>Como funciona (sem Cloudflare, o padrão)</h3>
+  <ol class="passos">
+    <li>O cliente digita o domínio na aba <b>Domínio</b> do painel dele. O sistema mostra os registros que ele precisa criar, já preenchidos.</li>
+    <li>Ele cria, no painel do domínio dele: <b>CNAME www → fallback.poeira.tech</b> e, na raiz (@), <b>CNAME, ALIAS ou ANAME → fallback.poeira.tech</b>. Nunca um IP: se um dia você trocar de VPS, nada quebra para ele.</li>
+    <li>A cada 15 minutos o sistema confere o DNS. Quando bate, o HTTPS é emitido sozinho (o servidor só emite para domínio cadastrado no sistema, ninguém usa a sua VPS para outro site).</li>
+    <li>No seu admin, em <b>Clientes → Domínios</b>, você vê todos: <i>Configurando DNS</i>, <i>Conectado</i> ou <i>Erro no DNS</i>, com o diagnóstico de cada um e os botões Verificar, Forçar ativo e Desconectar.</li>
+  </ol>
+  <div class="nota">O <b>fallback.poeira.tech</b> já funciona por causa do registro <b>*</b> do seu domínio. Não precisa criar nada a mais.</div>
+
+  <h3 id="cloudflare">Com Cloudflare for SaaS (opcional)</h3>
+  <p>Para quando você quer o Cloudflare na frente dos domínios dos clientes: proteção contra ataque, cache e SSL emitido pelo Cloudflare. O sistema já sabe conversar com ele: conectar, conferir e desconectar cada domínio é automático.</p>
+  <ol class="passos">
+    <li>Coloque o <b>poeira.tech</b> no Cloudflare (o Cloudflare mostra os dois nameservers para trocar no Registro.br ou onde comprou).</li>
+    <li>Em <b>DNS</b>, crie <b>A fallback → IP da VPS</b>, com a nuvem laranja (proxy) ligada. Mantenha os registros <b>@</b> e <b>*</b>.</li>
+    <li>Em <b>SSL/TLS → Custom Hostnames</b>, ative o Cloudflare for SaaS e defina o <b>Fallback Origin</b> como <b>fallback.poeira.tech</b>. Confira o preço no site do Cloudflare: há uma quantidade de domínios inclusa e o resto é cobrado por domínio.</li>
+    <li>Em <b>My Profile → API Tokens → Create Token</b>, crie um token com <b>Zone → SSL and Certificates → Edit</b> e <b>Zone → Zone → Read</b>, só para a zona poeira.tech.</li>
+    <li>No seu admin, em <b>Conexões → Cloudflare nos domínios dos clientes</b>, cole só o token. Zona, conta e alvo de validação ele acha sozinho.</li>
+  </ol>
+  <p>A partir daí, quando um cliente conecta o domínio, o sistema cria o hostname no seu Cloudflare e mostra para ele um registro a mais: <b>CNAME _acme-challenge → o seu alvo .dcv.cloudflare.com</b>, que valida o SSL sozinho. No admin, o botão <b>Cloudflare</b> abre a lista de hostnames no seu painel do Cloudflare.</p>
+  <div class="nota">Sem as chaves do Cloudflare, tudo continua funcionando pelo modo padrão. Dá para começar sem e ligar depois: os domínios já conectados podem ser reconectados pelo admin.</div>
+</section>
+
+<section id="atualizar">
+  <h2>Atualizar para a versão nova</h2>
+  <p class="sub">No seu admin, abra <b>Atualizações</b> e clique em baixar (ou use a sua área de compra, ou receba no seu repositório) e rode o mesmo caminho de antes. Banco, chaves e fotos ficam.</p>
+  <table>
+    <tr><td>Docker</td><td><code>docker compose up -d --build</code></td></tr>
+    <tr><td>VPS</td><td><code>node subir.mjs IP-DA-VPS</code></td></tr>
+    <tr><td>Computador</td><td><code>node testar.mjs</code></td></tr>
+  </table>
+</section>
+
+<section id="erros">
+  <h2>Deu erro?</h2>
+  <p class="sub">Os mais comuns, e o que fazer. O assistente aponta direto para o item certo.</p>
+  <details id="porta-ocupada"><summary>A porta já está em uso</summary><span class="erro">EADDRINUSE · port is already allocated</span><p>Outro programa está usando a porta 3000. Feche o outro sistema (ou reinicie o computador). No Docker dá para trocar: <code>PORTA=3001 docker compose up -d</code>.</p></details>
+  <details id="sem-espaco"><summary>Acabou o espaço em disco</summary><span class="erro">ENOSPC · no space left on device</span><p>Libere pelo menos 5 GB. No Docker, limpe o que sobrou de outras imagens: <code>docker system prune</code>.</p></details>
+  <details id="sem-memoria"><summary>Faltou memória na montagem</summary><span class="erro">JavaScript heap out of memory · Killed · exit code 137</span><p>Feche programas pesados e rode de novo. Na VPS, use 4 GB de RAM (o instalador cria memória extra sozinho). No Docker Desktop: Settings → Resources → Memory em 6 GB.</p></details>
+  <details id="sem-internet"><summary>Não consegui baixar da internet</summary><span class="erro">ENOTFOUND · ETIMEDOUT · ECONNRESET</span><p>Confira a internet, e VPN ou proxy da empresa. Rode de novo: ele continua de onde parou.</p></details>
+  <details id="permissao"><summary>Sem permissão / arquivo bloqueado</summary><span class="erro">EPERM · EACCES · EBUSY</span><p data-so="windows">Tire a pasta do OneDrive (ex.: <b>C:\sistemas\poeira-tecnologia</b>), pause o antivírus por um instante e rode de novo.</p><p data-so="mac linux">Use uma pasta dentro da sua pasta de usuário. No Linux, para o Docker sem sudo: <code>sudo usermod -aG docker $USER</code> e entre de novo.</p></details>
+  <details id="docker-parado"><summary>O Docker está desligado</summary><span class="erro">Cannot connect to the Docker daemon</span><p>Abra o Docker Desktop e espere ficar verde<span data-so="mac"> (ou rode <code>colima start</code>)</span>. Depois rode de novo.</p></details>
+  <details id="banco"><summary>O sistema não achou o banco</summary><span class="erro">P1001 · Can't reach database server</span><p>No teste do computador, rode de novo: o banco sobe junto. Na VPS, confira o <b>DATABASE_URL</b> no <code>.env</code>. No Docker: <code>docker compose ps</code> deve mostrar o banco "healthy".</p></details>
+  <details id="ssh"><summary>Não consegui entrar na VPS</summary><span class="erro">Permission denied (publickey) · Connection refused</span><p>Teste antes: <code>ssh root@IP-DA-VPS</code>. Se pedir senha, use a do painel do provedor. Se recusar, libere o acesso SSH (porta 22) no firewall do provedor.</p></details>
+  <details id="ubuntu"><summary>A VPS não é Ubuntu 24.04</summary><p>Reinstale a VPS com Ubuntu 24.04 no painel do provedor, ou use o caminho <a href="#docker">Docker</a>, que funciona em qualquer Linux.</p></details>
+  <details id="dns-cliente"><summary>O domínio do cliente fica em "Configurando DNS"</summary><p>Confira os registros dele num verificador de DNS (ex.: dnschecker.org): www e @ precisam apontar para <b>fallback.poeira.tech</b>. Se o painel dele não aceita CNAME na raiz (@), use ALIAS ou ANAME; se não tiver nenhum dos dois, conecte só o www. Se o domínio dele também está no Cloudflare, deixe a nuvem <b>cinza</b> (sem proxy) nesses registros. Depois, no seu admin, clique em <b>Verificar</b>.</p></details>
+  <details id="https-dominio"><summary>O domínio abre, mas sem HTTPS</summary><p>O certificado sai no primeiro acesso depois que o DNS propaga: espere alguns minutos e recarregue. Na VPS, as portas <b>80 e 443</b> precisam estar liberadas no firewall do provedor. Com Cloudflare for SaaS, confira em SSL/TLS → Custom Hostnames se o hostname está <i>Active</i>.</p></details>
+  <details id="node"><summary>Node antigo ou faltando</summary><span class="erro">Precisa do Node 22 ou mais novo</span><p>O assistente instala sozinho. Para fazer na mão: baixe a versão LTS em nodejs.org, feche e abra o terminal e rode de novo.</p></details>
+</section>
+</main>
+</div>
+<script>
+  const os = /Win/.test(navigator.platform) ? "windows" : /Mac/.test(navigator.platform) ? "mac" : "linux";
+  const escolher = (o) => {
+    document.body.dataset.os = o;
+    for (const b of document.querySelectorAll("[data-os-botao]")) b.setAttribute("aria-pressed", String(b.dataset.osBotao === o));
+  };
+  escolher(os);
+  for (const b of document.querySelectorAll("[data-os-botao]")) b.addEventListener("click", () => escolher(b.dataset.osBotao));
+  for (const b of document.querySelectorAll(".cmd button")) b.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.textContent);
+    b.textContent = "Copiado";
+    setTimeout(() => (b.textContent = "Copiar"), 1500);
+  });
+  if (location.hash) document.querySelector(location.hash)?.setAttribute("open", "");
+</script>
+</body>
+</html>
