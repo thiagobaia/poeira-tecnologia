@@ -11,6 +11,7 @@ import "server-only";
 
 import { ACOES, acoesLiberadas, hojeEmSaoPaulo, PERMISSOES, rodarAcao, type Contexto } from "@/lib/conversas/acoes";
 import { credencialConversas } from "@/lib/conversas/ia-chave";
+import { lerResposta } from "@/lib/conversas/ler-resposta";
 import { PLATAFORMA } from "@/lib/crm-plataforma/id";
 import { chamarModelo, ErroProvedor } from "@/lib/ia/provedores";
 import { prisma } from "@/lib/prisma";
@@ -337,27 +338,6 @@ REGRAS:
 ${instrucoes.trim() ? `\nINSTRUÇÕES DO DONO:\n${instrucoes.trim()}` : ""}`;
 }
 
-/** Lê o JSON da IA. Texto solto vira mensagem (alguns modelos esquecem o formato). */
-function lerResposta(bruto: string): { acao?: string; args?: unknown; mensagem?: string; equipe?: boolean } {
-  const t = bruto.trim();
-  const i = t.indexOf("{");
-  const j = t.lastIndexOf("}");
-  if (i >= 0 && j > i) {
-    try {
-      const o = JSON.parse(t.slice(i, j + 1)) as Record<string, unknown>;
-      return {
-        acao: typeof o.acao === "string" ? o.acao : undefined,
-        args: o.args,
-        mensagem: typeof o.mensagem === "string" ? o.mensagem.trim() : undefined,
-        equipe: o.equipe === true,
-      };
-    } catch {
-      // cai no texto solto
-    }
-  }
-  return t.includes(MARCA_ATENDENTE) ? { equipe: true } : { mensagem: t };
-}
-
 type Msg = { papel: "usuario" | "assistente"; texto: string };
 
 /** Junta mensagens seguidas do mesmo lado (alguns provedores exigem alternar). */
@@ -444,7 +424,13 @@ async function responderComIa(conversaId: string) {
     }
     imagens = []; // a foto vai só na primeira chamada
 
-    const r = lerResposta(bruto);
+    const r = lerResposta(bruto, MARCA_ATENDENTE);
+    if (r.invalida) {
+      // Veio comando quebrado: pede de novo, nunca manda isso para o cliente.
+      mensagens.push({ papel: "assistente", texto: bruto.slice(0, 1000) });
+      mensagens.push({ papel: "usuario", texto: 'AVISO do sistema, não do cliente: formato errado. Responda só com UM objeto JSON: {"acao":"nome","args":{...}} ou {"mensagem":"texto"}.' });
+      continue;
+    }
     if (r.acao) {
       const resultado = await rodarAcao(base.ctx, r.acao, r.args, liberadas);
       mensagens.push({ papel: "assistente", texto: JSON.stringify({ acao: r.acao, args: r.args ?? {} }) });

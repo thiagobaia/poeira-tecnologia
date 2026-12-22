@@ -15,6 +15,7 @@ import {
   criarAgendamentoMultiServico,
 } from "@/lib/agendamento-criacao";
 import {
+  HORARIO_CONFIG_DEFAULTS,
   getHorarioConfig,
   toRegrasAgendamentoProfissional,
   type HorarioConfigData,
@@ -166,6 +167,8 @@ async function getHorarioConfigForScope(
           : INTERVALO_RETORNO_DIAS_DEFAULT,
       };
     }
+    // Não procurar a unidade aberta na tela: no WhatsApp não existe página, e isso quebrava.
+    return HORARIO_CONFIG_DEFAULTS;
   }
   return getHorarioConfig(accountId);
 }
