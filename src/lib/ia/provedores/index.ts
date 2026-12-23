@@ -56,6 +56,7 @@ export async function testarChave(provedor: ProvedorIA, chave: string, modelo: s
     sistema: "Responda só com a palavra OK.",
     mensagens: [{ papel: "usuario", texto: "Teste de conexão. Responda OK." }],
     maxTokens: 64,
+    direto: true,
     timeoutMs: 30_000,
   });
 }

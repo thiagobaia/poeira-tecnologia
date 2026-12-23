@@ -22,6 +22,8 @@ export type PedidoModelo = {
   timeoutMs?: number;
   /** Anthropic: liga o raciocínio adaptativo (só modelos que aceitam). */
   pensar?: boolean;
+  /** Resposta rápida: desliga o raciocínio de quem raciocina por padrão (DeepSeek). */
+  direto?: boolean;
 };
 
 export type RespostaModelo = {

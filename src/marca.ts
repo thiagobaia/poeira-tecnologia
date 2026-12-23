@@ -18,7 +18,7 @@ export const MARCA = {
     "PETSHOP",
     "ESTETICA"
   ],
-  "geradoEm": "22 de dezembro de 2026",
+  "geradoEm": "23 de dezembro de 2026",
   "bonus": {
     "afiliados": true,
     "artigos": true,

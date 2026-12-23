@@ -25,7 +25,10 @@
 .tm-marca img { height: 28px; width: auto; max-width: 180px; object-fit: contain; object-position: left; filter: invert(1); }
 .tm-rodape small { grid-column: 1 / -1; font-size: 15px; }
 @media (max-width: 900px) {
-  .tp { height: auto; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  .tp { height: auto; padding-top: 14px; padding-bottom: 14px; gap: 12px; }
+  .tp .tp-logo { min-width: 0; }
+  .tp .tp-logo img { max-width: min(200px, 100%); }
+  .tp nav { flex: none; }
   .tp nav a:not(.tp-entrar) { display: none; }
   .tp-vao { height: 72px; }
   .tm-rodape { grid-template-columns: repeat(2, minmax(0, 1fr)); }

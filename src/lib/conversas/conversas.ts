@@ -280,6 +280,9 @@ function agendarResposta(conversaId: string) {
 }
 
 const MAX_PASSOS = 6;
+/** Folga para modelos que pensam antes de responder. A mensagem enviada continua curta (1500 letras). */
+const MAX_TOKENS_IA = 4096;
+const MAX_VAZIAS = 2;
 const MAX_IA_CONVERSA_DIA = 60;
 const MAX_IA_UNIDADE_DIA = 800;
 
@@ -358,14 +361,23 @@ async function passarParaEquipe(conversaId: string) {
   ]);
 }
 
+/** Falha técnica: aparece na conversa e no terminal, e a IA continua ligada para a próxima mensagem. */
+async function avisarFalhaDaIa(conversaId: string, motivo: string, erro?: unknown) {
+  console.error(`[conversas] IA não respondeu (${conversaId}): ${motivo}`, erro && !(erro instanceof ErroProvedor) ? erro : "");
+  await prisma.mensagemWa.create({ data: { conversaId, direcao: "NOTA", autor: "IA", texto: `A IA não respondeu: ${motivo}` } });
+}
+
+const semResposta = (conversaId: string, motivo: string) => console.info(`[conversas] IA não vai responder (${conversaId}): ${motivo}`);
+
 async function responderComIa(conversaId: string) {
   const conversa = await prisma.conversaWa.findUnique({ where: { id: conversaId } });
-  if (!conversa || !conversa.iaLigada) return;
-  if (conversa.iaPausadaAte && conversa.iaPausadaAte > new Date()) return;
+  if (!conversa) return;
+  if (!conversa.iaLigada) return semResposta(conversaId, "esta conversa está com a equipe. Na conversa, clique em Equipe atendendo para religar.");
+  if (conversa.iaPausadaAte && conversa.iaPausadaAte > new Date()) return semResposta(conversaId, `pausada até ${conversa.iaPausadaAte.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} porque a equipe respondeu.`);
   const config = await prisma.conversaIaUnidade.findUnique({ where: { unidadeId: conversa.unidadeId } });
-  if (!config?.ligada) return;
+  if (!config?.ligada) return semResposta(conversaId, "o atendente com IA está desligado nesta unidade.");
   const credencial = await credencialConversas(conversa.accountId);
-  if (!credencial?.modelo) return;
+  if (!credencial?.modelo) return semResposta(conversaId, "não há chave ou modelo de IA salvo.");
 
   // Freio de custo: ninguém faz a IA rodar sem parar.
   const desde = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -396,6 +408,7 @@ async function responderComIa(conversaId: string) {
   const sistema = antes.length ? `${regras}\n\nANTES DESTA CONVERSA NÓS MANDAMOS: ${antes.join(" | ")}` : regras;
   const mensagens: Msg[] = historico.map((m) => ({ papel: m.direcao === "ENTRADA" ? "usuario" : "assistente", texto: m.texto.slice(0, 2000) }));
   let imagens = tirarImagens(conversaId);
+  let vazias = 0;
 
   for (let passo = 0; passo < MAX_PASSOS; passo++) {
     let bruto: string;
@@ -407,7 +420,8 @@ async function responderComIa(conversaId: string) {
         sistema,
         mensagens: alternar(mensagens),
         imagens: imagens.length ? imagens : undefined,
-        maxTokens: 700,
+        maxTokens: MAX_TOKENS_IA,
+        direto: true,
         timeoutMs: 45_000,
       });
       bruto = r.texto;
@@ -418,11 +432,15 @@ async function responderComIa(conversaId: string) {
         passo--;
         continue;
       }
-      const motivo = e instanceof ErroProvedor ? e.message : "a IA não respondeu";
-      await prisma.mensagemWa.create({ data: { conversaId, direcao: "NOTA", autor: "IA", texto: `A IA não respondeu: ${motivo}` } });
-      return;
+      return avisarFalhaDaIa(conversaId, e instanceof ErroProvedor ? e.message : "erro inesperado ao chamar o provedor.", e);
     }
     imagens = []; // a foto vai só na primeira chamada
+
+    if (!bruto) {
+      // Vazia não é decisão da IA: tenta de novo e, se insistir, avisa sem desligar a conversa.
+      if (++vazias < MAX_VAZIAS) continue;
+      return avisarFalhaDaIa(conversaId, `o modelo ${credencial.modelo} devolveu uma resposta vazia. Tente outro modelo em Atendente com IA.`);
+    }
 
     const r = lerResposta(bruto, MARCA_ATENDENTE);
     if (r.invalida) {

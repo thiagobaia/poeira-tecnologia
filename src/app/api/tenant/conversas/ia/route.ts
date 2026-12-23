@@ -71,8 +71,10 @@ export async function POST(request: Request) {
   const lido = chave.safeParse(await request.json().catch(() => null));
   if (!lido.success) return erro("Dados inválidos.", 400);
   const r = await salvarChave(a.accountId, lido.data.provedor, lido.data.chave, lido.data.modelo);
+  const nome = CATALOGO_IA[lido.data.provedor as keyof typeof CATALOGO_IA]?.nome;
+  const ligada = (await prisma.conversaIaUnidade.findUnique({ where: { unidadeId: a.unidadeId }, select: { ligada: true } }))?.ligada;
   return NextResponse.json(
-    r.ok ? { ok: true, mensagem: `Funcionou. O atendente já usa ${CATALOGO_IA[lido.data.provedor as keyof typeof CATALOGO_IA].nome}.` } : r,
+    r.ok ? { ok: true, mensagem: ligada ? `Funcionou. O atendente já usa ${nome}.` : `A chave do ${nome} funciona. Agora ligue "IA responde as conversas" e clique em Salvar.` } : r,
     { status: r.ok ? 200 : 400 },
   );
 }

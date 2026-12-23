@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type { Recursos } from "@/lib/recursos";
+import type { Segmento } from "@/lib/segmentos";
 import { MARCA } from "@/marca";
 
 import "./topo-publico.css";
@@ -36,16 +37,14 @@ export function TopoMarca({ logo, recursos }: { logo: string; recursos: Recursos
 }
 
 /** O único rodapé do site dele. */
-export function RodapeMarca({ logo, recursos }: { logo: string; recursos: Recursos }) {
+export function RodapeMarca({ logo, recursos, segmentos }: { logo: string; recursos: Recursos; segmentos: readonly Segmento[] }) {
   const extras = linksDaMarca(recursos);
   return (
     <footer className="tm-rodape">
       <div className="tm-marca"><img src={logo} alt={MARCA.empresa} /></div>
       <div>
         <h4>Sistemas</h4>
-        <Link href="/sistema-para-barbearia">Barbearia</Link>
-        <Link href="/sistema-para-pet-shop">Pet shop</Link>
-        <Link href="/sistema-para-estetica">Estética</Link>
+        {segmentos.map((s) => <Link key={s.id} href={s.href}>{s.nome}</Link>)}
         <Link href="/#planos">Preços</Link>
       </div>
       {extras.length ? (

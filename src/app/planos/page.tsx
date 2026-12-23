@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import type { EstadoContaCanonico } from "@/lib/estado-conta-canonico";
 import { resolverEstadoContaCanonico } from "@/lib/estado-conta-canonico-server";
 import { formatarMoeda } from "@/lib/format";
+import { nomesDosNichos } from "@/lib/nicho";
 import { parsePlanoFeatures } from "@/lib/plan-features";
 import { getPlatformConfig } from "@/lib/platform-config";
 import { copyHeroPrecos } from "@/lib/precos-hero-copy";
@@ -29,10 +30,10 @@ import { navAuthDeSessao } from "@/lib/visitante-publico";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { diasTrial } = await getPlatformConfig();
+  const { diasTrial, nichosDisponiveis } = await getPlatformConfig();
   return {
     title: "Planos e preços | Poeira Tecnologia",
-    description: `Planos da Poeira Tecnologia: o sistema para barbearia, pet shop e estética. Comece com ${diasTrial} dias grátis, sem cartão.`,
+    description: `Planos da Poeira Tecnologia: o sistema para ${nomesDosNichos(nichosDisponiveis)}. Comece com ${diasTrial} dias grátis, sem cartão.`,
     alternates: { canonical: "https://poeira.tech/planos" },
   };
 }

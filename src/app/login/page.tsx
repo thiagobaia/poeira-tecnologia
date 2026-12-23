@@ -1,5 +1,6 @@
 import { getPlatformConfig } from "@/lib/platform-config";
 import { caminhoInternoSeguro } from "@/lib/redirect-interno";
+import { segmentosLigados } from "@/lib/segmentos";
 import { getSiteBrandLogos } from "@/lib/site-config";
 import { chave } from "@/lib/chaves";
 import type { Metadata } from "next";
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <LoginClient
       captcha={chave("NEXT_PUBLIC_HCAPTCHA_SITE_KEY")}
+      segmentos={(await segmentosLigados()).map((s) => s.nicho)}
       diasTrial={diasTrial}
       logo={logos.logoTextoPreto}
       painelInicial={modo === "criar" ? "criar" : "login"}

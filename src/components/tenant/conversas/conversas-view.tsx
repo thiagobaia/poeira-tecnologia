@@ -123,6 +123,13 @@ const TOM_ETAPA: Record<Etapa, string> = {
   PERDIDO: "bg-concreto/[0.08] text-aco",
 };
 
+/** A conversa pode estar com a IA e mesmo assim ninguém responder: a tela diz o que falta. */
+const IA_PARADA = {
+  SEM_IA: "A IA não está disponível nesta plataforma. Só a equipe responde.",
+  SEM_CHAVE: "A IA não responde ninguém: falta salvar a chave.",
+  DESLIGADA: "A IA não responde ninguém: ela está desligada.",
+} as const;
+
 type Aba = "todas" | "naoLidas" | "ia" | "equipe";
 const ABAS: { id: Aba; nome: string }[] = [
   { id: "todas", nome: "Todas" },
@@ -147,6 +154,7 @@ export function ConversasView({
   const [contagem, setContagem] = useState<Record<string, number>>({});
   const [esperandoPor, setEsperandoPor] = useState<Record<string, number>>({});
   const [whatsapp, setWhatsapp] = useState(true);
+  const [parada, setParada] = useState<keyof typeof IA_PARADA | null>(null);
   const [filtro, setFiltro] = useState<Etapa | "TODAS">("TODAS");
   const [aba, setAba] = useState<Aba>("todas");
   const [busca, setBusca] = useState("");
@@ -186,7 +194,7 @@ export function ConversasView({
     ajustar();
     window.addEventListener("resize", ajustar);
     return () => window.removeEventListener("resize", ajustar);
-  }, [whatsapp]);
+  }, [whatsapp, parada]);
 
   const carregarLista = useCallback(async () => {
     const p = new URLSearchParams({ tenant });
@@ -199,6 +207,7 @@ export function ConversasView({
     setContagem(j.contagem);
     setEsperandoPor(j.esperando ?? {});
     setWhatsapp(j.whatsapp);
+    setParada(j.iaParada ?? null);
   }, [tenant, filtro, busca]);
 
   const carregarAberta = useCallback(async (id: string) => {
@@ -327,6 +336,8 @@ export function ConversasView({
   const c = aberta?.conversa;
   const pausada = Boolean(c?.iaPausadaAte && new Date(c.iaPausadaAte) > new Date());
 
+  const rotuloIa = !c?.iaLigada ? "Equipe atendendo" : parada ? "IA desligada" : pausada ? "IA pausada" : "IA atendendo";
+
   // Mensagens agrupadas por dia, como no WhatsApp.
   const porDia: { dia: string; mensagens: Mensagem[] }[] = [];
   for (const m of aberta?.mensagens ?? []) {
@@ -351,6 +362,17 @@ export function ConversasView({
           </>
         }
       />
+
+      {parada ? (
+        <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-[22px] bg-[color-mix(in_srgb,var(--pop)_28%,var(--surface))] px-5 py-3 text-[15px]">
+          <span>{IA_PARADA[parada]}</span>
+          {parada === "SEM_IA" ? null : (
+            <button type="button" onClick={() => setAjustes(true)} className="min-h-11 font-medium underline underline-offset-4">
+              {parada === "SEM_CHAVE" ? "Salvar a chave" : "Ligar a IA"}
+            </button>
+          )}
+        </div>
+      ) : null}
 
       <div ref={caixa} className={cn("grid overflow-hidden rounded-[28px] bg-surface md:grid-cols-[92px_312px_minmax(0,1fr)]", c?.cliente && "xl:grid-cols-[92px_312px_minmax(0,1fr)_264px]")}>
         {/* Etapas, como os setores do Pulso */}
@@ -503,16 +525,16 @@ export function ConversasView({
                   </label>
                   <button
                     type="button"
-                    onClick={() => void ajustar({ iaLigada: !c.iaLigada })}
+                    onClick={() => (parada && c.iaLigada ? setAjustes(true) : void ajustar({ iaLigada: !c.iaLigada }))}
                     className={cn(
                       "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
-                      c.iaLigada ? "bg-[var(--noite)] text-white" : "bg-[var(--trilho)]",
+                      c.iaLigada && !parada ? "bg-[var(--noite)] text-white" : "bg-[var(--trilho)]",
                     )}
                     aria-pressed={c.iaLigada}
-                    title={c.iaLigada ? (pausada ? "IA pausada" : "IA atendendo") : "Equipe atendendo"}
+                    title={rotuloIa}
                   >
                     {c.iaLigada ? <Bot className="size-4" aria-hidden /> : <Hand className="size-4" aria-hidden />}
-                    <span className={c.cliente ? "xl:max-[1700px]:sr-only" : undefined}>{c.iaLigada ? (pausada ? "IA pausada" : "IA atendendo") : "Equipe atendendo"}</span>
+                    <span className={c.cliente ? "xl:max-[1700px]:sr-only" : undefined}>{rotuloIa}</span>
                   </button>
                   {c.cliente ? (
                     <button type="button" onClick={() => setInfoAberta(true)} aria-label="Ver o cliente" className="grid size-10 place-items-center rounded-full bg-[var(--trilho)] xl:hidden">
@@ -657,7 +679,7 @@ export function ConversasView({
           <ClienteDaConversa key={c.id} conversaId={c.id} nome={c.cliente.nome} tenant={tenant} link={`${linkCliente}${c.cliente.id}`} />
         </Sheet>
       ) : null}
-      <IaAjustes tenant={tenant} aberto={ajustes} aoFechar={() => setAjustes(false)} />
+      <IaAjustes tenant={tenant} aberto={ajustes} aoFechar={() => { setAjustes(false); void carregarLista(); }} />
       <Sheet open={conexaoAberta} onClose={() => setConexaoAberta(false)} title="WhatsApp">
         <WhatsappConexao tenant={tenant} onMudou={setWhatsapp} />
       </Sheet>

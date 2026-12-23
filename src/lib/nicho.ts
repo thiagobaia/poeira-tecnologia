@@ -275,3 +275,9 @@ export function slugUnidadeExemplo(
   }
   return slugNegocioExemplo(nicho);
 }
+
+/** "barbearia, pet shop e estética", só com os nichos abertos da lista. */
+export function nomesDosNichos(nichosDisponiveis: readonly string[]): string {
+  const nomes = NICHO_CADASTRO_ORDEM.filter((n) => isNichoCadastroAberto(n) && nichosDisponiveis.includes(n)).map((n) => NICHO_LABELS[n].toLowerCase());
+  return nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : (nomes[0] ?? "o seu negócio");
+}

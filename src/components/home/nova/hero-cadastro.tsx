@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { dispararConversaoCadastro } from "@/lib/tracking/conversao";
+import { nomesDosNichos } from "@/lib/nicho";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -45,6 +46,8 @@ const ICONES: Record<NichoHome, LucideIcon> = {
 };
 
 export type VarianteHome = "home" | "petshop" | "estetica" | "barbearia";
+
+const VARIANTE_DO_NICHO: Record<NichoHome, Exclude<VarianteHome, "home">> = { BARBEARIA: "barbearia", PETSHOP: "petshop", ESTETICA: "estetica" };
 
 type FotoHero = { pos: "esq" | "meio" | "dir"; nicho?: NichoHome; src: string; alt: string };
 
@@ -146,12 +149,20 @@ const SUBSEGMENTOS: Partial<
  * Três fotos em leque atrás do mockup. Na home, a do nicho identificado ganha
  * destaque; na página de um nicho só, as três ficam iguais.
  */
+/** Na home com um segmento desligado, a foto dele dá lugar a outra de um segmento ligado. */
+function fotosDoHero(variante: VarianteHome, nichos: NichoHome[]): FotoHero[] {
+  const fotos = FOTOS_HERO[variante];
+  if (variante !== "home" || !nichos.length) return fotos;
+  const reservas = nichos.map((n) => ({ nicho: n, ...FOTOS_HERO[VARIANTE_DO_NICHO[n]][1]! }));
+  return fotos.map((f) => (!f.nicho || nichos.includes(f.nicho) ? f : { ...(reservas.shift() ?? f), pos: f.pos }));
+}
+
 function FotosHero({ variante }: { variante: VarianteHome }) {
-  const { nicho, nichoFixo } = useHome();
+  const { nicho, nichoFixo, oferta } = useHome();
   const destaque = nichoFixo ? null : nicho;
   return (
     <div className="nh-hero__fotos" data-destaque={destaque ? "" : undefined}>
-      {FOTOS_HERO[variante].map((f) => (
+      {fotosDoHero(variante, oferta.nichos).map((f) => (
         <div
           key={f.pos}
           className="nh-hero__foto"
@@ -468,7 +479,7 @@ export function HeroCadastro({
       {topo}
       <div className="nh-hero__grade">
         <div className="nh-hero__texto">
-          <p className="nh-hero__eyebrow">{texto.eyebrow}</p>
+          <p className="nh-hero__eyebrow">{variante === "home" && h.oferta.nichos.length ? `Para ${nomesDosNichos(h.oferta.nichos)}` : texto.eyebrow}</p>
           <h1 id="nh-hero-titulo" className="nh-hero__h1">
             {texto.h1} <span className="nh-destaque">{texto.destaque}</span>
           </h1>

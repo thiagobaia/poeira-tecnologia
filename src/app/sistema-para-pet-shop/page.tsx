@@ -16,9 +16,10 @@ import { getSiteConfig, resolveSiteBrandLogos } from "@/lib/site-config";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 // Estática com ISR: logo, planos e lote do Fundador vêm do banco.
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const URL_PAGINA = "https://poeira.tech/sistema-para-pet-shop";
 const TITULO = "Sistema para pet shop, banho e tosa, dog walker e hotel | Poeira Tecnologia";
@@ -77,6 +78,8 @@ export default async function SistemaParaPetShopPage() {
   ]);
   const logos = resolveSiteBrandLogos(siteConfig);
   const aberto = nichoAceitaCadastro(platformConfig, "PETSHOP");
+
+  if (!aberto) redirect("/");
 
   // Nicho fixo: só o lote de pet shop conta (sem vaga = dias grátis).
   const oferta: OfertaHome = {

@@ -1,6 +1,7 @@
 import { getEstado } from "@/lib/baileys-sessions";
 import { acessoConversas, erro } from "@/lib/conversas/acesso";
 import { ETAPAS, ehEtapa } from "@/lib/conversas/conversas";
+import { iaParada } from "@/lib/conversas/ia-chave";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
       ? { OR: [{ nome: { contains: busca, mode: "insensitive" as const } }, { telefone: { contains: busca.replace(/\D/g, "") || busca } }] }
       : {}),
   };
-  const [conversas, porEtapa, esperandoPorEtapa, site, oficial] = await Promise.all([
+  const [conversas, porEtapa, esperandoPorEtapa, site, oficial, parada] = await Promise.all([
     prisma.conversaWa.findMany({
       where,
       orderBy: { ultimaMensagemEm: "desc" },
@@ -37,6 +38,7 @@ export async function GET(request: Request) {
     prisma.conversaWa.groupBy({ by: ["etapa"], where: { ...daUnidade, naoLidas: { gt: 0 } }, _count: true }),
     prisma.tenantSiteConfig.findUnique({ where: { unidadeId: a.unidadeId }, select: { whatsappConectado: true } }),
     prisma.whatsappOficial.findUnique({ where: { unidadeId: a.unidadeId }, select: { ativo: true } }),
+    iaParada(a.accountId, a.unidadeId),
   ]);
   const contagem = Object.fromEntries(ETAPAS.map((e) => [e, porEtapa.find((p) => p.etapa === e)?._count ?? 0]));
   const esperando = Object.fromEntries(ETAPAS.map((e) => [e, esperandoPorEtapa.find((p) => p.etapa === e)?._count ?? 0]));
@@ -46,6 +48,7 @@ export async function GET(request: Request) {
       conversas,
       contagem,
       esperando,
+      iaParada: parada,
       whatsapp: Boolean(oficial?.ativo) || getEstado(a.unidadeId) === "CONECTADO" || Boolean(site?.whatsappConectado),
     },
     { headers: { "Cache-Control": "no-store" } },

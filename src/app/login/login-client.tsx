@@ -20,18 +20,29 @@ type Panel = "login" | "criar" | "recuperar";
 
 /** Gente de verdade dos três segmentos (mesmas fotos das páginas). */
 const FOTOS = [
-  { src: "/home/fotos/barbearia.webp" },
-  { src: "/landing/estetica/fotos/hero-1.webp" },
-  { src: "/landing/petshop/fotos/hero-1-a.webp" },
-  { src: "/landing/estetica/fotos/hero-3.webp" },
-  { src: "/landing/petshop/fotos/hero-2-a.webp" },
-  { src: "/publico/fotos/afiliados/dona.webp" },
+  { nicho: "BARBEARIA", src: "/home/fotos/barbearia.webp" },
+  { nicho: "ESTETICA", src: "/landing/estetica/fotos/hero-1.webp" },
+  { nicho: "PETSHOP", src: "/landing/petshop/fotos/hero-1-a.webp" },
+  { nicho: "ESTETICA", src: "/landing/estetica/fotos/hero-3.webp" },
+  { nicho: "PETSHOP", src: "/landing/petshop/fotos/hero-2-a.webp" },
+  { nicho: null, src: "/publico/fotos/afiliados/dona.webp" },
+  // Completam a parede quando há menos segmentos ligados.
+  { nicho: "ESTETICA", src: "/landing/estetica/fotos/hero-2.webp" },
+  { nicho: "PETSHOP", src: "/landing/petshop/fotos/hero-3-a.webp" },
+  { nicho: "BARBEARIA", src: "/landing/barbearia/fotos/entrada-pronto.webp" },
+  { nicho: "BARBEARIA", src: "/landing/barbearia/fotos/quiz.webp" },
+  { nicho: "BARBEARIA", src: "/landing/barbearia/fotos/entrada-ajustes.webp" },
+  { nicho: "BARBEARIA", src: "/landing/barbearia/fotos/barbeiro.webp" },
+  { nicho: "ESTETICA", src: "/home/fotos/estetica.webp" },
+  { nicho: "ESTETICA", src: "/landing/estetica/fotos/entrada-manicure.webp" },
+  { nicho: "PETSHOP", src: "/home/fotos/petshop.webp" },
+  { nicho: "PETSHOP", src: "/landing/petshop/fotos/hero-1-b.webp" },
 ];
 
 const NEGOCIOS = [
-  { nome: "Barbearia", href: "/sistema-para-barbearia#comecar", foto: "/home/fotos/barbearia.webp" },
-  { nome: "Pet shop", href: "/sistema-para-pet-shop#comecar", foto: "/landing/petshop/fotos/hero-1-a.webp" },
-  { nome: "Estética e beleza", href: "/sistema-para-estetica#comecar", foto: "/landing/estetica/fotos/hero-2.webp" },
+  { nicho: "BARBEARIA", nome: "Barbearia", href: "/sistema-para-barbearia#comecar", foto: "/home/fotos/barbearia.webp" },
+  { nicho: "PETSHOP", nome: "Pet shop", href: "/sistema-para-pet-shop#comecar", foto: "/landing/petshop/fotos/hero-1-a.webp" },
+  { nicho: "ESTETICA", nome: "Estética e beleza", href: "/sistema-para-estetica#comecar", foto: "/landing/estetica/fotos/hero-2.webp" },
 ];
 
 type LoginClientProps = {
@@ -40,6 +51,8 @@ type LoginClientProps = {
   painelInicial?: Panel;
   /** Pra onde voltar depois de entrar ou criar a conta (compra, conta...). */
   destino?: string | null;
+  /** Segmentos ligados em Admin > Configurações. */
+  segmentos: string[];
 };
 
 export default function LoginClient({
@@ -48,6 +61,7 @@ export default function LoginClient({
   logo = "/uploads/plataforma_logo_texto_preto.png",
   painelInicial = "login",
   destino = null,
+  segmentos,
 }: LoginClientProps & { captcha: string }) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -141,7 +155,7 @@ export default function LoginClient({
     <main className="lg">
       <aside className="lg__fotos" aria-hidden>
         <div className="lg__mosaico">
-          {FOTOS.map((f) => (
+          {FOTOS.filter((f) => !f.nicho || segmentos.includes(f.nicho)).slice(0, 6).map((f) => (
             <div key={f.src} className="lg__foto">
               <Image src={f.src} alt="" fill sizes="(max-width: 959px) 34vw, 22vw" priority />
             </div>
@@ -184,7 +198,7 @@ export default function LoginClient({
                   <h1 className="lg__titulo">Crie sua conta grátis.</h1>
                   <p className="lg__sub">Escolha o seu negócio. O sistema já vem montado para ele.</p>
                   <ul className="lg__negocios">
-                    {NEGOCIOS.map((n) => (
+                    {NEGOCIOS.filter((n) => segmentos.includes(n.nicho)).map((n) => (
                       <li key={n.href}>
                         <Link href={n.href} className="lg__negocio">
                           <span className="lg__negocio-foto">

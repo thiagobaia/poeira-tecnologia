@@ -1,5 +1,6 @@
 import { Entrar } from "@/components/inicio/entrar";
 import { RodapeMarca, TopoMarca } from "@/components/layout/topo-marca";
+import type { Segmento } from "@/lib/segmentos";
 import { MARCA } from "@/marca";
 import Link from "next/link";
 
@@ -30,8 +31,6 @@ const NICHOS = [
     alt: "Profissional de beleza sorrindo no salão",
   },
 ] as const;
-const VISIVEIS = NICHOS.filter((n) => (MARCA.nichos as readonly string[]).includes(n.id.toUpperCase()));
-const PRIMEIRO = VISIVEIS[0]?.id ?? "barbearia";
 
 const DUVIDAS = [
   { p: "Preciso entender de tecnologia?", r: "Não. Se você usa WhatsApp, usa o sistema. Abre no celular e no computador." },
@@ -52,7 +51,10 @@ function Selo({ children, className = "" }: { children: React.ReactNode; classNa
   );
 }
 
-export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; diasTrial: number; planos: Plano[]; recursos: Recursos }) {
+export function Inicio({ logo, diasTrial, planos, recursos, segmentos }: { logo: string; diasTrial: number; planos: Plano[]; recursos: Recursos; segmentos: Segmento[] }) {
+  const visiveis = NICHOS.filter((n) => segmentos.some((x) => x.id === n.id));
+  const primeiro = visiveis[0]?.id ?? "barbearia";
+  const unico = visiveis.length === 1;
   return (
     <main className="ini">
       <Entrar />
@@ -64,13 +66,13 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
           <p>{MARCA.apoio} Teste por {diasTrial} dias, sem cartão.</p>
           <div className="ini-acoes">
             <a className="ini-botao" href="/cadastro">Começar grátis</a>
-            <a className="ini-botao ini-botao-leve" href="#sistemas">Ver os sistemas</a>
+            <a className="ini-botao ini-botao-leve" href="#sistemas">{unico ? "Ver o sistema" : "Ver os sistemas"}</a>
           </div>
         </div>
         <div className="ini-palco" data-entra>
           <div className="ini-palco-fundo" aria-hidden />
           <div className="ini-celular">
-            <img src={`/inicio/tela-${PRIMEIRO}-celular.webp`} alt="O site de agendamento aberto no celular" fetchPriority="high" />
+            <img src={`/inicio/tela-${primeiro}-celular.webp`} alt="O site de agendamento aberto no celular" fetchPriority="high" />
           </div>
           <Selo className="ini-selo-1">Horário confirmado</Selo>
           <Selo className="ini-selo-2">Lembrete no WhatsApp</Selo>
@@ -80,8 +82,8 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
 
       <section className="ini-para" data-entra>
         <p>Feito para quem atende o dia todo</p>
-        <div id="segmentos" className="ini-nichos" data-total={VISIVEIS.length}>
-          {VISIVEIS.map((n) => (
+        <div id="segmentos" className="ini-nichos" data-total={visiveis.length}>
+          {visiveis.map((n) => (
             <Link key={n.id} href={`/cadastro?nicho=${n.id}`} className="ini-nicho" data-nicho={n.id}>
               <img src={`/inicio/topo-${n.id}.webp`} alt={n.alt} />
               <span>{n.nome}</span>
@@ -96,12 +98,12 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
           <article className="ini-cartao" data-entra>
             <h3>A agenda se enche sozinha</h3>
             <p>O cliente marca pelo link, recebe lembrete e você só confirma.</p>
-            <div className="ini-recorte"><img src={`/inicio/tela-${PRIMEIRO}-agenda.webp`} alt="Agenda do dia no sistema" loading="lazy" /></div>
+            <div className="ini-recorte"><img src={`/inicio/tela-${primeiro}-agenda.webp`} alt="Agenda do dia no sistema" loading="lazy" /></div>
           </article>
           <article className="ini-cartao" data-entra>
             <h3>O financeiro sem planilha</h3>
             <p>Entradas, despesas e comissão por profissional, fechados no fim do mês.</p>
-            <div className="ini-recorte"><img src={`/inicio/tela-${PRIMEIRO}-financeiro.webp`} alt="Resumo financeiro do mês" loading="lazy" /></div>
+            <div className="ini-recorte"><img src={`/inicio/tela-${primeiro}-financeiro.webp`} alt="Resumo financeiro do mês" loading="lazy" /></div>
           </article>
           <article className="ini-cartao ini-cartao-largo ini-cartao-zap" data-entra>
             <div>
@@ -137,7 +139,7 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
               <a className="ini-botao" href="/cadastro">Quero o meu</a>
             </div>
             <div className="ini-recorte ini-recorte-site">
-              <img src={`/inicio/tela-${PRIMEIRO}-site.webp`} alt="Site do negócio feito no sistema" loading="lazy" />
+              <img src={`/inicio/tela-${primeiro}-site.webp`} alt="Site do negócio feito no sistema" loading="lazy" />
               <Selo className="ini-selo-site">Agendamento online</Selo>
             </div>
           </article>
@@ -146,9 +148,9 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
 
       <section className="ini-vitrine" id="sistemas">
         <div className="ini-vitrine-lista" data-entra>
-          <h2>Um sistema para cada segmento.</h2>
+          <h2>{unico ? `Feito para ${visiveis[0]!.nome.toLowerCase()}.` : "Um sistema para cada segmento."}</h2>
           <a className="ini-botao" href="/cadastro">Começar grátis</a>
-          {VISIVEIS.map((n, i) => (
+          {visiveis.map((n, i) => (
             <article key={n.id} className="ini-segmento" data-nicho={n.id} data-ativo={i === 0 || undefined}>
               <h3>{n.titulo}</h3>
               <p>{n.texto}</p>
@@ -157,7 +159,7 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
           ))}
         </div>
         <div className="ini-vitrine-tela" data-entra>
-          {VISIVEIS.map((n) => (
+          {visiveis.map((n) => (
             <img key={n.id} data-nicho={n.id} src={`/inicio/tela-${n.id}-site.webp`} alt={`Site de ${n.nome.toLowerCase()} feito no sistema`} loading="lazy" />
           ))}
         </div>
@@ -202,7 +204,7 @@ export function Inicio({ logo, diasTrial, planos, recursos }: { logo: string; di
         <a className="ini-botao" href="/cadastro">Criar meu sistema grátis</a>
       </section>
 
-      <RodapeMarca logo={logo} recursos={recursos} />
+      <RodapeMarca logo={logo} recursos={recursos} segmentos={segmentos} />
     </main>
   );
 }

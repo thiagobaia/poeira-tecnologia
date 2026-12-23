@@ -42,9 +42,9 @@ export const CATALOGO_IA: Record<ProvedorIA, InfoProvedor> = {
   DEEPSEEK: {
     nome: "DeepSeek",
     ondePegar: "https://platform.deepseek.com/api_keys",
-    // deepseek-chat/-reasoner foram aposentados em 24/07/2026.
-    modeloPadrao: "deepseek-v4-flash",
-    modelos: ["deepseek-v4-flash", "deepseek-v4-pro"],
+    // deepseek-chat/-reasoner foram aposentados em 24/07/2026; deepseek-v4-flash virou apelido do deepseek-flash.
+    modeloPadrao: "deepseek-flash",
+    modelos: ["deepseek-flash", "deepseek-v4-pro"],
     leImagem: false,
   },
   XAI: {

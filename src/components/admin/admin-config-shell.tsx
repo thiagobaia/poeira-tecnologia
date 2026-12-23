@@ -145,9 +145,9 @@ function GeralTab({ config }: { config: PlatformConfigData }) {
         </div>
 
         <div className="rounded-xl border border-border bg-background px-4 py-3">
-          <p className="text-[15px] font-medium text-foreground">Soluções que aceitam cadastro</p>
+          <p className="text-[15px] font-medium text-foreground">Segmentos que você vende</p>
           <p className="mb-3 text-[13px] text-muted">
-            Os demais aparecem como “Indisponível” no cadastro público.
+            Desmarcado some da página inicial, do cadastro, do login e do rodapé. Quem já é cliente continua usando.
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {NICHO_OPTIONS.filter((n) => n.value !== "ACADEMIA").map((nicho) => {
@@ -161,6 +161,10 @@ function GeralTab({ config }: { config: PlatformConfigData }) {
                     type="checkbox"
                     checked={checked}
                     onChange={() => {
+                      if (checked && nichosDisponiveis.filter((x) => x !== "ACADEMIA").length === 1) {
+                        toast.error("Deixe pelo menos um segmento marcado.");
+                        return;
+                      }
                       setNichosDisponiveis((atual) =>
                         checked
                           ? atual.filter((item) => item !== nicho.value)

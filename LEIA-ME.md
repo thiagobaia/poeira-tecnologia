@@ -37,6 +37,14 @@ Se preferir fazer dentro da VPS: `sudo bash instalar-vps.sh poeira.tech`.
 
 Veio pelo GitHub? Coloque o `configuracao.env` que você baixou nesta pasta antes de rodar.
 
+## Os três sistemas, juntos ou separados
+
+Barbearia, pet shop e estética vêm neste mesmo projeto: uma instalação, um banco e um admin para os três.
+Cada negócio que se cadastra escolhe o segmento e recebe o painel dele.
+
+Quer vender só um? No admin, em **Configurações > Geral > Segmentos que você vende**, desmarque os outros e salve.
+Eles somem do site e do cadastro na hora. Para voltar, é só marcar. Quem já é cliente continua usando.
+
 ## Versões novas e bônus
 
 No seu admin, abra **Atualizações**: mostra o que saiu, baixa a versão nova e libera o bônus no Pix.

@@ -20,9 +20,10 @@ import { getSiteConfig, resolveSiteBrandLogos } from "@/lib/site-config";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 // Estática com ISR: logo, planos e lote do Fundador vêm do banco.
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const TITULO = "Sistema para barbearia | Poeira Tecnologia";
 const DESCRICAO =
@@ -80,6 +81,8 @@ export default async function SistemaParaBarbeariaPage() {
   ]);
   const logos = resolveSiteBrandLogos(siteConfig);
   const aberto = nichoAceitaCadastro(platformConfig, "BARBEARIA");
+
+  if (!aberto) redirect("/");
 
   // Nicho fixo: só o lote de barbearia conta (sem vaga = dias grátis).
   const oferta: OfertaHome = {

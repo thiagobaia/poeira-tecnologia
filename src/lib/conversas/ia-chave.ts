@@ -90,6 +90,21 @@ export async function apagarChavePlataforma() {
   });
 }
 
+/** Por que a IA não responde nenhuma conversa da unidade. null = está pronta. */
+export type IaParada = "SEM_IA" | "SEM_CHAVE" | "DESLIGADA";
+
+export async function iaParada(accountId: string, unidadeId: string): Promise<IaParada | null> {
+  const [l, config, chaves] = await Promise.all([
+    linha(),
+    prisma.conversaIaUnidade.findUnique({ where: { unidadeId }, select: { ligada: true } }),
+    prisma.chaveIa.count({ where: { accountId, validaEm: { not: null } } }),
+  ]);
+  if (l.iaConversasModo === "DESLIGADA") return "SEM_IA";
+  if (l.iaConversasModo === "PLATAFORMA" && !(l.iaConversasProvedor && l.iaConversasChaveCifrada && l.iaConversasModelo)) return "SEM_IA";
+  if (l.iaConversasModo === "CLIENTE" && !chaves) return "SEM_CHAVE";
+  return config?.ligada ? null : "DESLIGADA";
+}
+
 /** null = não há IA para esta conta agora (modo desligado ou sem chave). */
 export async function credencialConversas(accountId: string): Promise<Credencial | null> {
   const l = await linha();

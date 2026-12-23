@@ -62,6 +62,8 @@ export async function chamarOpenAICompativel(
         messages,
         // OpenAI trocou max_tokens por max_completion_tokens (obrigatório nos modelos de raciocínio).
         ...(p.provedor === "OPENAI" ? { max_completion_tokens: limite } : { max_tokens: limite }),
+        // O DeepSeek pensa por padrão, e o pensamento gasta o mesmo limite: a resposta voltava vazia.
+        ...(p.provedor === "DEEPSEEK" && p.direto ? { thinking: { type: "disabled" } } : {}),
       }),
     },
     timeoutMs,

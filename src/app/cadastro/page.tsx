@@ -6,7 +6,8 @@ import { TopoMarca } from "@/components/layout/topo-marca";
 import { auth } from "@/lib/auth";
 import { obterAncoraFundador, obterLoteAtivo } from "@/lib/fundador-lotes";
 import type { NichoHome } from "@/lib/home-nicho";
-import { getPlatformConfig, nichoAceitaCadastro } from "@/lib/platform-config";
+import { getPlatformConfig } from "@/lib/platform-config";
+import { segmentosLigados } from "@/lib/segmentos";
 import { recursosLigados } from "@/lib/recursos";
 import { getSiteBrandLogos } from "@/lib/site-config";
 import { MARCA } from "@/marca";
@@ -20,24 +21,24 @@ export const metadata: Metadata = {
   description: "Nome do negócio, e-mail e senha. Seu sistema fica pronto na hora, sem cartão.",
 };
 
-const TODOS: NichoHome[] = ["BARBEARIA", "PETSHOP", "ESTETICA"];
 /** ?nicho= que os botões da one page mandam. */
 const DA_URL: Record<string, NichoHome> = { barbearia: "BARBEARIA", petshop: "PETSHOP", "pet-shop": "PETSHOP", estetica: "ESTETICA" };
 const VARIANTE: Record<NichoHome, VarianteHome> = { BARBEARIA: "barbearia", PETSHOP: "petshop", ESTETICA: "estetica" };
 
 /** Cadastro numa tela só: nome, e-mail, senha e o tipo do negócio, com o site dele aparecendo ao lado. */
 export default async function Cadastro({ searchParams }: { searchParams: Promise<{ nicho?: string }> }) {
-  const [session, config, logos, recursos, ancora, { nicho }] = await Promise.all([
+  const [session, config, logos, recursos, ancora, segmentos, { nicho }] = await Promise.all([
     auth(),
     getPlatformConfig(),
     getSiteBrandLogos(),
     recursosLigados(),
     obterAncoraFundador().catch(() => null),
+    segmentosLigados(),
     searchParams,
   ]);
   if (session?.user) redirect("/conta");
 
-  const nichos = TODOS.filter((n) => nichoAceitaCadastro(config, n) && (MARCA.nichos as readonly string[]).includes(n));
+  const nichos: NichoHome[] = segmentos.map((s) => s.nicho);
   const lotes: OfertaHome["lotes"] = {};
   for (const n of nichos) {
     const l = await obterLoteAtivo(n).catch(() => null);

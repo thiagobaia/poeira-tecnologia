@@ -1,30 +1,29 @@
 import Link from "next/link";
 
-const LINKS = [
-  { label: "Sistema para pet shop", href: "/sistema-para-pet-shop" },
-  { label: "Sistema para estética", href: "/sistema-para-estetica" },
-  { label: "Planos e preços", href: "/planos" },
-  { label: "Artigos", href: "/artigos" },
-  { label: "Entrar na minha conta", href: "/login" },
-  { label: "Termos de uso", href: "/termos-de-uso" },
-  { label: "Política de privacidade", href: "/politica-de-privacidade" },
-];
+import { recursosLigados } from "@/lib/recursos";
+import { segmentosLigados } from "@/lib/segmentos";
+import { MARCA } from "@/marca";
 
-/** Rodapé enxuto da landing: links internos (SEO) sem competir com o CTA. */
-export function Rodape() {
+/** Rodapé das páginas de segmento: só links do que está ligado no admin. */
+export async function Rodape() {
+  const [segmentos, recursos] = await Promise.all([segmentosLigados(), recursosLigados()]);
+  const links = [
+    ...segmentos.map((s) => ({ label: `Sistema para ${s.nome.toLowerCase()}`, href: s.href as string })),
+    { label: "Planos e preços", href: "/planos" },
+    ...(recursos.artigos ? [{ label: "Artigos", href: "/artigos" }] : []),
+    { label: "Entrar na minha conta", href: "/login" },
+    { label: "Termos de uso", href: "/termos-de-uso" },
+    { label: "Política de privacidade", href: "/politica-de-privacidade" },
+  ];
   return (
     <footer className="lpb-footer lpb-dark">
       <div className="lpb-footer__inner">
-        <nav aria-label="Links da Poeira Tecnologia">
+        <nav aria-label={`Links de ${MARCA.empresa}`}>
           <ul>
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href}>{l.label}</Link>
-              </li>
-            ))}
+            {links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}
           </ul>
         </nav>
-        <p>© {new Date().getFullYear()} Poeira Tecnologia</p>
+        <p>© {new Date().getFullYear()} {MARCA.empresa}</p>
       </div>
     </footer>
   );
